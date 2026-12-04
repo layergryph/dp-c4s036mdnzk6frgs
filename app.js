@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '4';
+  const APP_BUILD = '5';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
@@ -335,7 +335,7 @@
       <div class="nbtns"><button class="btn primary slim" data-rstep="${rt.id}" data-sid="${next ? next.id : ''}">${CHECK} Done</button><button class="btn slim" data-routine="${rt.id}">See all steps</button><button class="lnk" data-skip="${rt.id}">Not now</button></div></div>`; }
     const p = r.parts.find(x => x.id === c.id), t = T(c.id), running = t.timer && t.timer.start;
     return `<div class="nowcard"><span class="nk">Now${p.must ? ' · must-do' : ''}</span><div class="nt">${esc(t.title)}</div><div class="ns">${partLine(p)}</div>
-      <div class="nbtns"><button class="btn primary slim" data-focus="${t.id}">${running ? PAUSE + ' Timer running' : PLAY + ' Start'}</button><button class="btn slim" data-done="${t.id}" data-d="${d}">${CHECK} Done</button><button class="lnk" data-skip="${t.id}">Not now</button></div></div>`;
+      <div class="nbtns">${state.settings.focus === false ? `<button class="btn primary slim" data-done="${t.id}" data-d="${d}">${CHECK} Done</button>` : `<button class="btn primary slim" data-focus="${t.id}">${running ? PAUSE + ' Timer running' : PLAY + ' Start'}</button><button class="btn slim" data-done="${t.id}" data-d="${d}">${CHECK} Done</button>`}<button class="lnk" data-skip="${t.id}">Not now</button></div></div>`;
   }
   function partRow(p, d) {
     if (p.kind === 'routine') { const rt = R(p.id);
@@ -358,6 +358,18 @@
       return `<button class="hchip ${on ? 'on' : ''}" data-habit="${h.id}" data-d="${d}" aria-pressed="${on}"><span>${DPIcon(h.icon || 'dot')}</span><b>${esc(h.name)}</b><i>${w.done} of ${w.target} this week</i></button>`; }).join('')}</div>`;
   }
 
+  // the Today picture for a layout (B's stack is drawn beside its list on Today; on its own it's the glass alone)
+  function picture(ui, r, d) {
+    return (ui === 'e' ? receipt(r, d) : ui === 'h' ? minimalHero(r) : fitLine(r) + sums(r)) +
+      (ui === 'a' ? runwayRows(r) : ui === 'c' ? sunArc(r, d) : ui === 'd' ? timeline(r, d) : ui === 'f' ? dayParts(r, d) : ui === 'g' ? packBox(r) : '');
+  }
+  function checkInCard() {   // one check-in, a week after set-up (research 4.4)
+    const su = state.settings.setup;
+    if (!su || su.checked || !su.date || E.addDays(su.date, 7) > today()) return '';
+    return `<div class="checkin"><b>Is this Today picture working?</b><span>You've used ${UI_NAMES[window.DP_UI]} for a week.</span>
+      <div class="nbtns"><button class="btn slim" data-act="keepui">Keep it</button><button class="btn slim" data-act="tryui">Try another</button></div></div>`;
+  }
+
   // ---------- screens ----------
   function screenToday() {
     const d = viewDate(), r = dayNow(d), light = !!state.light[d], ahead = view.ahead; const ui = window.DP_UI;
@@ -366,19 +378,18 @@
       <div class="seg dayseg"><button class="${ahead === 0 ? 'on' : ''}" data-ahead="0">Today</button><button class="${ahead === 1 ? 'on' : ''}" data-ahead="1">Tomorrow</button></div></header>`;
     const hero = `<section class="hero dayhero">
       <div class="hk"><h1 class="dh">${longDate(d)}</h1><button class="lightsw ${light ? 'on' : ''}" data-act="light" aria-pressed="${light}">${DPIcon('light')}Light day</button></div>
-      ${ui === 'e' ? receipt(r, d) : ui === 'h' ? minimalHero(r) : fitLine(r) + sums(r)}
-      ${ui === 'a' ? runwayRows(r) : ui === 'c' ? sunArc(r, d) : ui === 'd' ? timeline(r, d) : ui === 'f' ? dayParts(r, d) : ui === 'g' ? packBox(r) : ''}
+      ${picture(ui, r, d)}
       ${light ? '<p class="note">Light day: only must-dos and routines count. Everything else waits, nothing is lost.</p>' : ''}
       ${r.noGuess ? `<p class="note">${r.noGuess} task${r.noGuess > 1 ? 's have' : ' has'} no time guess, counted as 15 min each.</p>` : ''}
     </section>`;
     const list = `<h2>${ahead ? 'Planned' : 'Up next'}</h2><div class="card">${apptRows(d)}${parts.map(p => partRow(p, d)).join('') || '<p class="empty">Nothing planned. Add something, or enjoy the space.</p>'}</div>`;
     if (window.DP_UI === 'b') {
-      return head + (ahead ? '' : catchCard()) + nowCardHtml(d, r) + hero.replace('</section>', '') +
+      return head + (ahead ? '' : checkInCard() + catchCard()) + nowCardHtml(d, r) + hero.replace('</section>', '') +
         `<div class="stackwrap">${stack(r)}<div class="stacklist">${parts.map(p => `<div class="sl ${p.kind}"><i></i><span>${esc(p.title)}</span><b>${fmt(p.minutes)}</b></div>`).join('')}
         <div class="sl roomrow"><i></i><span>Breathing room</span><b>${fmt(r.free - r.usable)}</b></div></div></div></section>` + `<h2>${ahead ? 'Planned' : 'Up next'}</h2><div class="card">${apptRows(d)}${parts.map(p => partRow(p, d)).join('')}</div>` + (ahead ? '' : habitStrip(d));
     }
-    if (ui === 'h') return head + (ahead ? '' : catchCard()) + hero + nowCardHtml(d, r) + list; // minimal: habits live on their own page
-    return head + (ahead ? '' : catchCard()) + hero + nowCardHtml(d, r) + list + (ahead ? '' : habitStrip(d));
+    if (ui === 'h') return head + (ahead ? '' : checkInCard() + catchCard()) + hero + nowCardHtml(d, r) + list; // minimal: habits live on their own page
+    return head + (ahead ? '' : checkInCard() + catchCard()) + hero + nowCardHtml(d, r) + list + (ahead ? '' : habitStrip(d));
   }
   function screenInbox() {
     const items = state.tasks.filter(t => !t.day && t.status === 'open');
@@ -409,7 +420,7 @@
       <div class="card pad"><h2 class="ch">My timing</h2><p class="big">${state.settings.learn && !tm.learning ? '×' + tm.value.toFixed(1) : '—'}</p><p class="note">${timing}</p>
       ${areas.map(x => `<div class="kv"><span>${esc(x.a)}</span><b>×${x.t.value.toFixed(1)}</b></div>`).join('')}</div>
       <div class="card">
-        <button class="row tap" data-act="settings"><span class="ico">${DPIcon('settings')}</span><div class="main"><div class="t">Settings</div><div class="s">Your day, breathing room, look</div></div><span class="chev">›</span></button>
+        <button class="row tap" data-act="settings"><span class="ico">${DPIcon('settings')}</span><div class="main"><div class="t">Settings</div><div class="s">My setup, your day, Today picture, look</div></div><span class="chev">›</span></button>
         <button class="row tap" data-act="calday"><span class="ico">${DPIcon('calendar')}</span><div class="main"><div class="t">Add today to my calendar</div><div class="s">Appointments and timed tasks, with alerts</div></div><span class="chev">›</span></button>
         <button class="row tap" data-act="backup"><span class="ico">${DPIcon('save')}</span><div class="main"><div class="t">Save a backup</div><div class="s">Your plans live only on this phone</div></div><span class="chev">›</span></button>
       </div>
@@ -420,7 +431,6 @@
     document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === view.tab));
     app.innerHTML = view.tab === 'inbox' ? screenInbox() : view.tab === 'habits' ? screenHabits() : view.tab === 'more' ? screenMore() : screenToday();
     app.querySelectorAll('button').forEach(LG.pressable);
-    if (typeof navState === 'function') navState();
   }
 
   // ---------- sheets ----------
@@ -497,7 +507,7 @@
       <div class="field"><label for="tst">At a set time? <span class="muted">(optional)</span></label><input id="tst" type="time" value="${t.start != null ? hm(t.start) : ''}"></div>
       <div class="field"><label for="tsteps">Smaller steps <span class="muted">(one per line)</span></label><textarea id="tsteps" rows="3">${esc((t.steps || []).map(x => x.t).join('\n'))}</textarea></div>
       <div class="field"><label>Move it</label><div class="chips"><button class="chip" data-mv="tomorrow">Tomorrow</button><button class="chip" data-mv="inbox">Inbox</button><button class="chip" data-mv="gone">Let it go</button></div></div>
-      <div class="sticky twobtn"><button class="btn" data-focus="${t.id}">${PLAY} Start timer</button><button class="btn primary" data-save>Save</button></div>`, sh => {
+      <div class="sticky ${state.settings.focus === false ? '' : 'twobtn'}">${state.settings.focus === false ? '' : `<button class="btn" data-focus="${t.id}">${PLAY} Start timer</button>`}<button class="btn primary" data-save>Save</button></div>`, sh => {
       let guess = t.guess;
       sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
         if (d.g) { guess = guess === +d.g ? null : +d.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', +x.dataset.g === guess)); return; }
@@ -596,7 +606,7 @@
         if (b.dataset.rstep) { await tickRoutine(b.dataset.rstep, b.dataset.sid, d); draw(sh); } };
     });
   }
-  const IC_NAMES = { sun: 'Sun', moon: 'Moon', loop: 'Repeat', walk: 'Walk', book: 'Book', plant: 'Plant', drop: 'Water', heart: 'Heart', dot: 'Dot' };
+  const IC_NAMES = { sun: 'Sun', moon: 'Moon', loop: 'Repeat', walk: 'Walk', book: 'Book', plant: 'Plant', drop: 'Water', heart: 'Heart', lift: 'Weights', bag: 'Bag', laptop: 'Laptop', dot: 'Dot' };
   const iconRow = sel => `<div class="field"><label>Icon</label><div class="icpick">${DPIcon.choices.map(k => `<button type="button" class="icb ${k === sel ? 'on' : ''}" data-ic="${k}" aria-label="${IC_NAMES[k]}" aria-pressed="${k === sel}">${DPIcon(k)}</button>`).join('')}</div></div>`;
   const pickIcon = (sh, b) => { sh.querySelectorAll('[data-ic]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return b.dataset.ic; };
   function editRoutineSheet(rid) {
@@ -632,15 +642,18 @@
   function settingsSheet() {
     const st = state.settings, busy = (st.busy && st.busy[1] && st.busy[1][0]) || null, looks = LG.themes();
     const LOOK = { daylight: 'Daylight', tide: 'Tide', oat: 'Oat' };
+    const su = st.setup, card = su && window.DP_CARDS.find(c => c.id === su.card);
     openSheet(`<div class="sheethead"><h2>Settings</h2></div>
+      <h3>My setup</h3><div class="mysetup"><span class="ico">${DPIcon(card ? card.icon : 'dot')}</span><div class="main"><div class="t">${card ? esc(card.name) : st.demo ? 'Example day' : 'My own setup'}</div><div class="s">Choosing again adds that card's routines and habits. It never deletes yours.</div></div><button class="chip" data-x="again">Choose again</button></div>
       <h3>Your day</h3><div class="twocol"><div class="field"><label for="sds">Day starts</label><input id="sds" type="time" value="${hm(st.dayStart)}"></div><div class="field"><label for="sde">Day ends</label><input id="sde" type="time" value="${hm(st.dayEnd)}"></div></div>
       <h3>Busy hours on weekdays <span class="muted">(work, school)</span></h3><div class="twocol"><div class="field"><label for="sbs">From</label><input id="sbs" type="time" value="${busy ? hm(busy[0]) : ''}"></div><div class="field"><label for="sbe">To</label><input id="sbe" type="time" value="${busy ? hm(busy[1]) : ''}"></div></div>
       <h3>Breathing room</h3><p class="note">Time kept free for getting from one thing to the next.</p>${chips([10, 20, 30], st.room, 'room', v => v + '%')}
       <button class="toggle ${st.learn ? 'on' : ''}" data-learn aria-pressed="${!!st.learn}"><span class="sw"></span>Learn my timing</button>
+      <button class="toggle ${st.focus !== false ? 'on' : ''}" data-focusmod aria-pressed="${st.focus !== false}"><span class="sw"></span>Focus timer</button>
       <h3>Look</h3>${chips(looks, st.skin || looks[0], 'look', v => LOOK[v] || v)}
       ${chips(['auto', 'light', 'dark'], st.theme || 'auto', 'th', v => ({ auto: 'Auto', light: 'Light', dark: 'Dark' }[v]))}
       ${(st.skin || looks[0]) === 'daylight' ? `<h3>Daylight paper</h3>${chips(['follow', 'dawn', 'day', 'dusk'], st.paperLock || 'follow', 'paper', v => v === 'follow' ? 'Follows my day' : v[0].toUpperCase() + v.slice(1))}` : ''}
-      <h3>Layout</h3>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], window.DP_UI, 'ui', v => v.toUpperCase() + ' · ' + UI_NAMES[v])}
+      <h3>Today picture</h3><p class="note">How Today shows your time. Getting around stays the same.</p>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], window.DP_UI, 'ui', v => UI_NAMES[v])}
       <h3>Your data</h3><div class="chips"><button class="chip" data-x="backup">Save a backup</button><button class="chip" data-x="restore">Restore</button><button class="chip" data-x="csv">Tasks as CSV</button><button class="chip" data-x="demo">Example day</button><button class="chip" data-x="clear">Start over</button></div>
       <input id="file" type="file" accept="application/json" hidden>
       <div class="sticky"><button class="btn primary" data-sdone>Done</button></div>`, sh => {
@@ -650,36 +663,101 @@
         s.busy = f != null && t != null && t > f ? { 1: [[f, t]], 2: [[f, t]], 3: [[f, t]], 4: [[f, t]], 5: [[f, t]] } : {}; };
       sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, s = state.settings;
         if (d.sdone !== undefined) { saveTimes(); await S.save(state); closeSheet(); return render(); }
-        if (d.room) s.room = +d.room; if (d.learn !== undefined) s.learn = !s.learn; if (d.look) s.skin = d.look; if (d.th) s.theme = d.th;
+        if (d.room) s.room = +d.room; if (d.learn !== undefined) s.learn = !s.learn; if (d.focusmod !== undefined) s.focus = s.focus === false; if (d.look) s.skin = d.look; if (d.th) s.theme = d.th;
         if (d.paper) s.paperLock = d.paper === 'follow' ? null : d.paper;
         if (d.ui) { try { localStorage.setItem('dp-ui', d.ui); } catch (err) { /* private mode */ } window.DP_UI = d.ui; document.documentElement.setAttribute('data-ui', d.ui); }
         if (d.x === 'backup') return S.download(S.backupBlob(state), `daily-planner-backup-${today()}.json`);
         if (d.x === 'csv') return S.download(new Blob([S.tasksCsv(state)], { type: 'text/csv' }), `daily-planner-tasks-${today()}.csv`);
         if (d.x === 'restore') return sh.querySelector('#file').click();
         if (d.x === 'demo') { closeSheet(); state = demoState(); await S.save(state); view = { tab: 'today', ahead: 0 }; render(); return toast('Example day loaded'); }
-        if (d.x === 'clear') { closeSheet(); const keep = { theme: s.theme, skin: s.skin }; return commit(upgrade({ ...S.blank(), ...window.DP_STARTER(), settings: { ...S.blank().settings, ...keep, onboarded: true } }), 'Fresh start'); }
+        if (d.x === 'again') { saveTimes(); await S.save(state); closeSheet(); render(); return onboarding(true); }
+        if (d.x === 'clear') { closeSheet(); const keep = { theme: s.theme, skin: s.skin }; state = upgrade({ ...S.blank(), settings: { ...S.blank().settings, ...keep } }); await S.save(state); render(); return onboarding(false); }
         saveTimes(); await S.save(state); closeSheet(); settingsSheet(); render(); };
       sh.querySelector('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const s = S.parseBackup(await f.text()); closeSheet(); await commit(upgrade(s), 'Backup restored'); } catch (err) { toast('That file is not a Daily Planner backup'); } };
     });
   }
-  function onboarding() {
-    openSheet(`<div class="sheethead"><div class="onbmark"><img src="logo-160.png" alt=""><span class="wm">Daily Planner<b>by LayerGryph</b></span></div><h2>Let's map your day</h2><p class="note">Three quick questions. You can change them any time.</p></div>
-      <div class="twocol"><div class="field"><label for="o1">My day usually starts</label><input id="o1" type="time" value="07:30"></div><div class="field"><label for="o2">and ends</label><input id="o2" type="time" value="22:30"></div></div>
-      <div class="twocol"><div class="field"><label for="o3">Weekday work/school from</label><input id="o3" type="time" value=""></div><div class="field"><label for="o4">to</label><input id="o4" type="time" value=""></div></div>
-      <p class="note">Leave work hours empty if your days are your own.</p>
-      <button class="toggle on" data-orout aria-pressed="true"><span class="sw"></span>Start me with a Morning and a Wind-down routine</button>
-      <div class="sticky twobtn"><button class="btn" data-odemo>See an example day</button><button class="btn primary" data-ogo>Start</button></div>`, sh => {
-      let rout = true;
-      sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.orout !== undefined) { rout = !rout; b.classList.toggle('on', rout); b.setAttribute('aria-pressed', rout); return; }
-        if (b.dataset.odemo !== undefined) { closeSheet(); state = demoState(); await S.save(state); return render(); }
-        if (b.dataset.ogo === undefined) return;
-        const s = clone(), st = s.settings, a = parseHM(sh.querySelector('#o1').value), z = parseHM(sh.querySelector('#o2').value), f = parseHM(sh.querySelector('#o3').value), t = parseHM(sh.querySelector('#o4').value);
-        if (a != null) st.dayStart = a; if (z != null) st.dayEnd = z <= st.dayStart ? z + 1440 : z;
-        st.busy = f != null && t != null && t > f ? { 1: [[f, t]], 2: [[f, t]], 3: [[f, t]], 4: [[f, t]], 5: [[f, t]] } : {};
-        if (rout && !s.routines.length) s.routines = window.DP_STARTER().routines;
-        st.onboarded = true; closeSheet(); await commit(s, null); addSheet(); };
-    });
+  // ---------- start-up: "Which day sounds like yours?" (build 5; research 2026-12-04: a card + 2-3 questions, 5 screens at most) ----------
+  // Screen 1 card · 2 day start/end · 3 busy hours · 4 what to start with · 5 preview + Today picture. Choosing again later only ADDS.
+  function onboarding(again) {
+    const CARDS = window.DP_CARDS, L = $('#layer');
+    let i = 0, card = null, o = null;
+    const chipsOf = c => [...c.routines.map(r => `${r.name} ${r.steps.reduce((a, x) => a + x[1], 0)} min`), ...c.habits.slice(0, 2).map(h => `${h[0]} ${h[2]}×/wk`)].slice(0, 3);
+    const pick = c => { card = c; const st = state.settings, b = st.busy && st.busy[1] && st.busy[1][0];   // choosing again starts from YOUR times, not the card's
+      o = again ? { start: st.dayStart, end: st.dayEnd, busy: b ? b.slice() : null, rout: true, hab: true, focus: st.focus !== false, learn: st.learn !== false, ui: c.ui }
+        : { start: c.start, end: c.end, busy: c.busy ? c.busy.slice() : null, rout: true, hab: true, focus: c.focus, learn: true, ui: c.ui }; };
+    const draft = () => {   // the state this set-up would make (nothing is saved until "Start my day")
+      const s = again ? clone() : upgrade({ ...S.blank(), settings: { ...S.blank().settings, theme: state.settings.theme, skin: state.settings.skin } }), st = s.settings;
+      st.dayStart = o.start; st.dayEnd = o.end <= o.start ? o.end + 1440 : o.end;
+      st.busy = o.busy ? Object.fromEntries([1, 2, 3, 4, 5].map(k => [k, [o.busy.slice()]])) : {};
+      st.focus = o.focus; st.learn = o.learn;
+      const items = window.DP_CARD_ITEMS(card, st.dayStart, st.dayEnd, today(), uid), has = new Set([...s.routines, ...s.habits].map(x => x.name.toLowerCase()));
+      if (o.rout) s.routines.push(...items.routines.filter(x => !has.has(x.name.toLowerCase())));
+      if (o.hab) s.habits.push(...items.habits.filter(x => !has.has(x.name.toLowerCase())));
+      st.setup = { card: card.id, date: today() }; st.onboarded = true; delete st.demo;
+      return s;
+    };
+    const dots = () => `<div class="obdots" aria-hidden="true">${[0, 1, 2, 3, 4].map(k => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>`;
+    const back = () => i ? '<button class="lnk obback" data-ob="back">‹ Back</button>' : (again ? '<button class="lnk obback" data-ob="close">Cancel</button>' : '');
+    const time = (id, lab, v) => `<div class="field"><label for="${id}">${lab}</label><input id="${id}" type="time" value="${v == null ? '' : hm(v)}"></div>`;
+    const tog = (k, on, label, sub) => `<button class="toggle ${on ? 'on' : ''}" data-ot="${k}" aria-pressed="${on}"><span class="sw"></span><span class="tl">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+    function screen() {
+      if (i === 0) return `<div class="obhead">${back()}${dots()}</div><h1 class="obt">Which day sounds like yours?</h1><p class="obsub">Pick the closest. It sets up your routines and habits, and you can change anything later.</p>
+        <div class="obcards">${CARDS.map(c => `<button class="obcard ${card && card.id === c.id ? 'on' : ''}" data-card="${c.id}"><span class="obic">${DPIcon(c.icon)}</span><span class="obtx"><b>${esc(c.name)}</b><em>“${esc(c.line)}”</em><span class="obhow">${esc(c.how)}</span>
+          ${chipsOf(c).length ? `<span class="obchips">${chipsOf(c).map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}</span></button>`).join('')}</div>
+        ${again ? '' : '<div class="obfoot"><button class="lnk" data-ob="blank">Skip, start blank</button><button class="lnk" data-ob="demo">See an example day</button></div>'}`;
+      if (i === 1) return `<div class="obhead">${back()}${dots()}</div><h1 class="obt">When does your day run?</h1><p class="obsub">The time check counts the hours between these. ${card.id === 'night' ? 'An end after midnight is fine.' : 'Roughly is fine.'}</p>
+        <div class="twocol">${time('obs', 'My day starts', o.start)}${time('obe', 'and ends', o.end % 1440)}</div>
+        <div class="sticky"><button class="btn primary" data-ob="next">Next</button></div>`;
+      if (i === 2) return `<div class="obhead">${back()}${dots()}</div><h1 class="obt">Any set hours on weekdays?</h1><p class="obsub">Work, classes or shifts. These come off your free time. Leave them empty if your days are your own${card.id === 'night' ? ' or your shifts change' : ''}.</p>
+        <div class="twocol">${time('obf', 'From', o.busy && o.busy[0])}${time('obt2', 'To', o.busy && o.busy[1])}</div>
+        <div class="sticky twobtn"><button class="btn" data-ob="nobusy">No set hours</button><button class="btn primary" data-ob="next">Next</button></div>`;
+      if (i === 3) return `<div class="obhead">${back()}${dots()}</div><h1 class="obt">Start me with…</h1><p class="obsub">Turn off what you don't need. You can add or remove anything later.</p>
+        ${card.routines.length ? tog('rout', o.rout, 'Starter routines', card.routines.map(r => `${r.name} (${r.steps.reduce((a, x) => a + x[1], 0)} min)`).join(' · ')) : ''}
+        ${card.habits.length ? tog('hab', o.hab, 'Starter habits', card.habits.map(h => `${h[0]} ${h[2]}×/wk`).join(' · ')) : ''}
+        ${tog('focus', o.focus, 'Focus timer', 'A Start button on the task you’re doing now')}
+        ${tog('learn', o.learn, 'Learn my timing', 'Compares your guesses with how long things really take')}
+        <p class="note">Nothing here tracks meals or money. It's just your time.</p>
+        <div class="sticky"><button class="btn primary" data-ob="next">Next</button></div>`;
+      // 5: preview the day with what's preloaded, on the suggested Today picture (swap before starting)
+      const s = draft(), keep = state; let pic;
+      state = s; try { const n = nowP(), r = E.day(s, n.date, { now: n.min, nowMs: n.ms }); pic = picture(o.ui, r, n.date) + (o.ui === 'b' ? stack(r) : ''); } finally { state = keep; }
+      const opts = [...new Set([card.ui, 'a', 'h', 'd'])].slice(0, 3);
+      return `<div class="obhead">${back()}${dots()}</div><h1 class="obt">Here's your day</h1><p class="obsub">${esc(card.name)}${s.routines.length || s.habits.length ? `, with ${[s.routines.length ? s.routines.length + ' routine' + (s.routines.length > 1 ? 's' : '') : '', s.habits.length ? s.habits.length + ' habit' + (s.habits.length > 1 ? 's' : '') : ''].filter(Boolean).join(' and ')}` : ''}. Pick how Today looks:</p>
+        <div class="chips obpics" role="group" aria-label="Today picture">${opts.map(v => `<button class="chip ${o.ui === v ? 'on' : ''}" data-oui="${v}" aria-pressed="${o.ui === v}">${UI_NAMES[v]}${v === card.ui ? ' · suggested' : ''}</button>`).join('')}</div>
+        <section class="hero dayhero obprev" inert>${pic}</section><p class="note">Seven more pictures in Settings > Today picture.</p>
+        <div class="sticky"><button class="btn primary" data-ob="go">Start my day</button></div>`;
+    }
+    function show() {
+      L.innerHTML = `<div class="onb" role="dialog" aria-modal="true" aria-label="Set up your day"><div class="obin">${screen()}</div></div>`;
+      const t = L.querySelector('.obt'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+      L.querySelector('.onb').scrollTop = 0;
+    }
+    function read() {   // keep typed times when moving between screens
+      const v = id => { const x = L.querySelector('#' + id); return x ? parseHM(x.value) : undefined; };
+      if (i === 1) { const a = v('obs'), z = v('obe'); if (a != null) o.start = a; if (z != null) o.end = z <= o.start ? z + 1440 : z; }
+      if (i === 2) { const f = v('obf'), t = v('obt2'); o.busy = f != null && t != null && t > f ? [f, t] : null; }
+    }
+    L.onclick = async e => {
+      const b = e.target.closest('button'); if (!b || !L.querySelector('.onb')) return; const d = b.dataset;
+      if (d.card) { pick(CARDS.find(c => c.id === d.card)); i = 1; return show(); }
+      if (d.ot) { o[d.ot] = !o[d.ot]; return show(); }
+      if (d.oui) { o.ui = d.oui; return show(); }
+      if (d.ob === 'back') { read(); i--; return show(); }
+      if (d.ob === 'close') { L.innerHTML = ''; L.onclick = null; return; }
+      if (d.ob === 'next') { read(); i++; return show(); }
+      if (d.ob === 'nobusy') { o.busy = null; i++; return show(); }
+      if (d.ob === 'demo') { L.innerHTML = ''; L.onclick = null; state = demoState(); await S.save(state); return render(); }
+      if (d.ob === 'blank') { L.innerHTML = ''; L.onclick = null; const s = clone(); s.settings.onboarded = true; s.settings.setup = { card: 'blank', date: today() }; return commit(s, null); }
+      if (d.ob === 'go') {
+        const s = draft(); L.innerHTML = ''; L.onclick = null;
+        try { localStorage.setItem('dp-ui', o.ui); } catch (err) { /* private mode */ }
+        window.DP_UI = o.ui; document.documentElement.setAttribute('data-ui', o.ui);
+        view = { tab: 'today', ahead: 0 }; await commit(s, null);
+        toast(again ? `Added ${card.name}'s routines and habits` : `Set up as ${card.name}. Change it any time in Settings`);
+      }
+    };
+    if (qp.get('obcard')) { pick(CARDS.find(c => c.id === qp.get('obcard')) || CARDS[0]); i = Math.min(4, +qp.get('obstep') || 1); }
+    show();
   }
   function calendarFile(onlyId) {   // the phone's own calendar does the alerts (no server, no push)
     const d = today(), ymd = d.replace(/-/g, ''), stamp = ymd + 'T000000';
@@ -721,38 +799,15 @@
     if (act === 'newroutine') return editRoutineSheet(null);
     if (act === 'newhabit') return habitSheet();
     if (act === 'settings') return settingsSheet();
+    if (act === 'keepui' || act === 'tryui') { const s = clone(); s.settings.setup.checked = true; await commit(s, null); return act === 'tryui' ? settingsSheet() : toast('Kept. Change it any time in Settings'); }
     if (act === 'calday') return calendarFile();
     if (act === 'backup') return S.download(S.backupBlob(state), `daily-planner-backup-${today()}.json`);
   });
-  // ---------- getting around: seven layouts, seven ways to move (draft 3) ----------
-  const ORDER = ['today', 'inbox', 'habits', 'more'], NAMES = { today: 'Today', inbox: 'Inbox', habits: 'Routines', more: 'More' }, TAB_ICON = { today: 'runway', inbox: 'inbox', habits: 'routines', more: 'more' };
-  const nav = $('#tabs'), fab = $('#fab');
-  const go = t => { view = { tab: t, ahead: 0 }; closeDial(); scrollTo(0, 0); render(); };
-  const closeDial = () => { nav.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); };
+  // ---------- getting around: one familiar bottom bar for every Today picture (build 5; research 2026-12-04) ----------
+  const fab = $('#fab');
+  const go = t => { view = { tab: t, ahead: 0 }; scrollTo(0, 0); render(); };
   document.querySelectorAll('#tabs .tab').forEach(b => { LG.pressable(b); b.onclick = () => go(b.dataset.tab); });
-  fab.onclick = () => { if (window.DP_UI === 'g') { const o = nav.classList.toggle('open'); fab.setAttribute('aria-expanded', String(o)); return; } addSheet(); };
-  nav.addEventListener('click', e => { if (e.target === nav) closeDial(); });
-  $('#capgo').innerHTML = DPIcon('plus'); $('#menub').innerHTML = DPIcon('routines'); $('#pgprev').innerHTML = '‹'; $('#pgnext').innerHTML = '›';
-  $('#dialadd').innerHTML = DPIcon('plus') + 'New';
-  $('#dialadd').onclick = () => { closeDial(); addSheet(); };
-  $('#cap').onsubmit = e => { e.preventDefault(); const inp = $('#capin'), v = inp.value.trim(); if (!v) return addSheet();
-    const s = clone(); s.tasks.push({ id: uid(), title: v, day: null, guess: null, must: false, status: 'open', moved: 0, order: Date.now() % 1e9, created: today() });
-    inp.value = ''; commit(s, 'Caught in your Inbox'); };
-  function menuSheet() {
-    openSheet(`<div class="sheethead"><h2>Go to</h2></div><div class="card">${ORDER.map(t => `<button class="row tap" data-go="${t}"><span class="ico">${DPIcon(TAB_ICON[t])}</span><div class="main"><div class="t">${NAMES[t]}${view.tab === t ? ' <span class="pill">here</span>' : ''}</div></div><span class="chev">›</span></button>`).join('')}
-      <button class="row tap" data-go="add"><span class="ico">${DPIcon('plus')}</span><div class="main"><div class="t">Add with details</div><div class="s">Time guess, must-do, appointments</div></div><span class="chev">›</span></button></div>`, sh => {
-      sh.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; closeSheet(); if (b.dataset.go === 'add') return addSheet(); go(b.dataset.go); }; });
-  }
-  $('#menub').onclick = menuSheet;
-  const step = k => go(ORDER[(ORDER.indexOf(view.tab) + k + ORDER.length) % ORDER.length]);
-  $('#pgprev').onclick = () => step(-1); $('#pgnext').onclick = () => step(1);
-  let sx = null, sy = 0;
-  app.addEventListener('touchstart', e => { sx = window.DP_UI === 'f' && !e.target.closest('.hstrip,.scroller,input,textarea') ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
-  app.addEventListener('touchend', e => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive: true });
-  function navState() {
-    $('#pglab').innerHTML = `<b>${NAMES[view.tab] || 'Today'}</b><span class="dots">${ORDER.map(t => `<i class="${t === view.tab ? 'on' : ''}"></i>`).join('')}</span>`;
-  }
+  fab.onclick = () => addSheet();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state) render(); });   // the runway re-flows from "now"
   setInterval(() => { if (state && !document.hidden && !document.querySelector('.sheet')) render(); }, 60000);
 
@@ -767,11 +822,11 @@
     if (qp.get('light') === '1') state.light[viewDate()] = true;
     render();
     const sh = qp.get('sheet');
-    if (sh === 'fit') fitSheet(); else if (sh === 'catchup') catchSheet(); else if (sh === 'add') addSheet(); else if (sh === 'settings') settingsSheet(); else if (sh === 'parts') partsSheet(); else if (sh === 'routine') editRoutineSheet('am'); else if (sh === 'habit') habitSheet(); else if (sh === 'menu') menuSheet();
+    if (sh === 'fit') fitSheet(); else if (sh === 'catchup') catchSheet(); else if (sh === 'add') addSheet(); else if (sh === 'settings') settingsSheet(); else if (sh === 'parts') partsSheet(); else if (sh === 'routine') editRoutineSheet('am'); else if (sh === 'habit') habitSheet();
     else if (sh === 'plan') { const x = state.tasks.find(y => !y.day && y.status === 'open'); if (x) planSheet(x.id); }
     else if (sh === 'focus') { const r = dayNow(today()), p = r.parts.find(x => x.kind === 'task'); if (p) focusSheet(p.id); }
-    else if (!state.settings.onboarded) onboarding();
-    if (qp.get('dial') === '1' && window.DP_UI === 'g') fab.click();
+    else if (sh === 'setup') onboarding(qp.get('again') === '1');
+    else if (!state.settings.onboarded) onboarding(false);
     LG.registerSW();
   })();
 })();

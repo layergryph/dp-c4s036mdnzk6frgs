@@ -12,6 +12,54 @@
   // buyers' copy: no fake tasks, just the two starter routines (SPEC 4)
   root.DP_STARTER = function () { return { routines: [MORNING(), EVENING()] }; };
 
+  // The start-up cards: "Which day sounds like yours?" (research: _research\Daily planner onboarding + personas research 2026-12-04.md, 3.2).
+  // Each card = how that person's days work + what comes preloaded + a suggested Today picture. Times are starting guesses the buyer edits.
+  // Routine start: 'S' = when the day starts, 'E-60' = an hour before it ends, a number = minutes after midnight, null = no set time.
+  const W = [1, 2, 3, 4, 5], ALL = [0, 1, 2, 3, 4, 5, 6];
+  const R = (name, icon, start, days, steps) => ({ name, icon, start, days, steps });
+  root.DP_CARDS = [
+    { id: 'coach', name: 'The Self-Coach', line: 'I keep promises to myself.', icon: 'lift', ui: 'a', start: 390, end: 1350, busy: [540, 1020], focus: true,
+      how: 'A job or study, plus targets you hold yourself to: training, steps, one core exercise, a reading or research block.',
+      routines: [R('Training morning', 'lift', 'S', ALL, [['Water + stretch', 5], ['Core exercise', 10], ['Plan the day', 5], ['Shower', 5]])],
+      habits: [['Gym', 'lift', 3], ['8,000 steps', 'walk', 5], ['Core exercise', 'heart', 5], ['Research block (45 min)', 'book', 4]] },
+    { id: 'juggler', name: 'The Juggler', line: "Everyone's schedule runs through me.", icon: 'pin', ui: 'd', start: 390, end: 1320, busy: null, focus: false,
+      how: 'School runs, appointments and household jobs. Your day is set by other people’s times.',
+      routines: [R('School-run morning', 'sun', 'S', W, [['Wake + dress', 10], ['Breakfast', 15], ['Bags + shoes', 10], ['Leave on time', 5]]),
+        R('After school', 'loop', 930, W, [['Snack', 10], ['Homework check', 15], ['Tidy', 5]])],
+      habits: [['Plan tomorrow', 'calendar', 5], ['10-minute reset', 'loop', 4]] },
+    { id: 'nine', name: 'The 9-to-5er', line: 'Work is set. The rest is life admin.', icon: 'bag', ui: 'h', start: 420, end: 1350, busy: [540, 1020], focus: false,
+      how: 'Set work hours. Errands, calls and chores fit before and after. Bills mostly run themselves.',
+      routines: [R('Wind-down', 'moon', 'E-60', ALL, [['Tidy', 10], ['Plan tomorrow', 5], ['Screens off', 5]])],
+      habits: [['Walk', 'walk', 4], ['Read', 'book', 3]] },
+    { id: 'night', name: 'The Night Shift', line: "My day doesn't start in the morning.", icon: 'moon', ui: 'c', start: 840, end: 1800, busy: null, focus: false,
+      how: 'Shifts, nights or changing hours. Your day can run past midnight, and the app follows it.',
+      routines: [R('Before shift', 'bag', null, ALL, [['Meal', 15], ['Pack bag', 10], ['Leave on time', 5]]), R('After shift', 'moon', null, ALL, [['Wind down', 15], ['Alarm check', 5]])],
+      habits: [['Sleep window kept', 'moon', 5], ['Walk', 'walk', 3]] },
+    { id: 'student', name: 'The Student', line: 'Classes, deadlines, study blocks.', icon: 'book', ui: 'f', start: 450, end: 1380, busy: [540, 900], focus: true,
+      how: 'Set class times, study you steer yourself, and deadlines that creep up.',
+      routines: [R('Study start', 'book', null, W, [['Clear the desk', 5], ['Pick one task', 5], ['Phone away', 5]])],
+      habits: [['Study block', 'book', 4], ['Review notes', 'dot', 3]] },
+    { id: 'fresh', name: 'The Fresh Start', line: 'Lots of ideas. I need one next thing.', icon: 'plant', ui: 'b', start: 480, end: 1350, busy: null, focus: true,
+      how: 'Many ideas, hard to start, easy to over-plan. Some days flow and some days are flat.',
+      routines: [R('Easy start', 'sun', 'S', ALL, [['Water', 2], ['One small tidy', 5], ['Look at today', 3], ['Pick the first thing', 5]])],
+      habits: [['Plan tomorrow', 'calendar', 4], ['Outside for 10 minutes', 'plant', 4]] },
+    { id: 'free', name: 'The Freelancer', line: 'I set my own hours, so they leak.', icon: 'laptop', ui: 'g', start: 480, end: 1260, busy: null, focus: true,
+      how: 'Client work, admin and deep work all fight for the same hours.',
+      routines: [R('Start work', 'laptop', null, W, [['Inbox sweep', 10], ['Choose my top three', 5]])],
+      habits: [['Deep work block', 'laptop', 4], ['Admin hour', 'bag', 1], ['Stop on time', 'moon', 5]] },
+    { id: 'mix', name: 'Mix my own', line: 'Start with nothing preloaded.', icon: 'plus', ui: 'a', start: 450, end: 1350, busy: null, focus: true,
+      how: 'A clean start. Add your own routines and habits as you go.', routines: [], habits: [] },
+  ];
+  // Turn a card's routines + habits into app items (fresh ids, times resolved against the buyer's own day).
+  root.DP_CARD_ITEMS = function (card, dayStart, dayEnd, today, uid) {
+    const at = s => s === 'S' ? dayStart : s === 'E-60' ? Math.max(dayStart, dayEnd - 60) : s;
+    return {
+      routines: card.routines.map(r => ({ id: uid(), name: r.name, icon: r.icon, start: at(r.start), days: r.days.slice(),
+        steps: r.steps.map(x => ({ id: uid(), t: x[0], min: x[1] })) })),
+      habits: card.habits.map(h => ({ id: uid(), name: h[0], icon: h[1], target: h[2], created: today })),
+    };
+  };
+
   root.DP_DEMO = function (today, E) {
     const d = n => E.addDays(today, n);
     const wk = E.dow(today) >= 1 && E.dow(today) <= 5;

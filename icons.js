@@ -21,6 +21,9 @@
     plant: ['<path d="M8.5 15.5h10l-1.5 7h-7z"/>', '<path d="M7 14h10l-1.5 7h-7zM12 14V8.5M12 11C8 11 6 9 6 5.5c4 0 6 2 6 5.5zM12 8.5c0-3.5 2-5.5 6-5.5 0 3.5-2 5.5-6 5.5z"/>'],
     dot: ['<circle cx="13.5" cy="13.5" r="5"/>', '<circle cx="12" cy="12" r="5"/>'],
     drop: ['<path d="M13.5 5.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/>', '<path d="M12 4s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0C6.5 10 12 4 12 4z"/>'],
+    lift: ['<rect x="7.5" y="8.5" width="3" height="10"/><rect x="16.5" y="8.5" width="3" height="10"/>', '<path d="M3 9.5v5M21 9.5v5M6 7v10M18 7v10M6 12h12"/>'],
+    bag: ['<rect x="4.5" y="13.5" width="18" height="8"/>', '<rect x="3" y="7" width="18" height="13"/><path d="M9 7V4h6v3M3 12.5h18"/>'],
+    laptop: ['<rect x="6.5" y="6.5" width="14" height="10"/>', '<rect x="5" y="5" width="14" height="10"/><path d="M2.5 19h19"/>'],
     heart: ['<path d="M13.5 21.5s-8-4.8-8-10.3A4.2 4.2 0 0 1 13.5 9a4.2 4.2 0 0 1 8 2.2c0 5.5-8 10.3-8 10.3z"/>', '<path d="M12 20s-8-4.8-8-10.3A4.2 4.2 0 0 1 12 7.5a4.2 4.2 0 0 1 8 2.2C20 15.2 12 20 12 20z"/>']
   };
   // Emoji saved by draft 1 (or typed by a buyer) map onto our icons; anything else is shown as text.
@@ -32,7 +35,7 @@
     return `<svg class="gi${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs">${I[k][0]}</g><g class="gl">${I[k][1]}</g></svg>`;
   }
   // Icons a buyer can pick for a routine or habit.
-  icon.choices = ['sun', 'moon', 'loop', 'walk', 'book', 'plant', 'drop', 'heart', 'dot'];
+  icon.choices = ['sun', 'moon', 'loop', 'walk', 'book', 'plant', 'drop', 'heart', 'lift', 'bag', 'laptop', 'dot'];
   icon.has = n => !!(I[n] || FROM[n]);
   root.DPIcon = icon;
   if (typeof module !== 'undefined') module.exports = icon;

@@ -191,63 +191,12 @@ nav button.tab.on .gi .gs{opacity:.35}
 .icb.on{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
 
 /* ---- Draft 3 (2026-12-04): seven layouts. Each = its own way of moving around + its own Today picture. ---- */
-.cap,.menub,.pg,.pglab,.dialadd{display:none}
 /* B · floating dock: a detached card-style dock, icons only, the open page shows its name; ＋ docks at the end */
-[data-ui="b"] nav{left:12px;right:12px;bottom:calc(12px + var(--safe-b));display:flex;align-items:center;gap:4px;padding:6px;border:1.5px solid var(--ink);border-radius:22px;background:var(--card);box-shadow:4px 4px 0 var(--offset);backdrop-filter:none;-webkit-backdrop-filter:none}
-[data-ui="b"] nav button.tab{flex:1;flex-direction:row;justify-content:center;gap:6px;padding:11px 0;border-radius:15px;font-size:0}
-[data-ui="b"] nav button.tab.on{flex:1.9;background:var(--soft);font-size:13px}
-[data-ui="b"] nav .fab{order:9;transform:none;margin:0;width:50px;height:50px;border-radius:16px;box-shadow:none}
 /* C · top tabs: page names along the top like a notebook's tabs; ＋ sits alone in the corner */
-[data-ui="c"] body{padding-bottom:calc(96px + var(--safe-b))}
-[data-ui="c"] nav{top:0;bottom:auto;display:flex;gap:4px;align-items:center;padding:calc(8px + var(--safe-t)) 12px 8px;border-top:0;border-bottom:1.5px solid var(--ink);background:var(--bg1);backdrop-filter:none;-webkit-backdrop-filter:none}
-[data-ui="c"] #app{padding-top:calc(66px + var(--safe-t))}
-[data-ui="c"] nav button.tab{flex-direction:row;gap:6px;padding:8px 11px;border-radius:999px;font-size:13px;color:var(--sub)}
-[data-ui="c"] nav button.tab .gi{width:18px;height:18px}
-[data-ui="c"] nav button.tab.on{background:var(--ink);color:var(--bg1)}
-[data-ui="c"] nav .fab{position:fixed;right:18px;bottom:calc(20px + var(--safe-b));transform:none;margin:0;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--offset)}
 /* D · side rail: a slim rail down the left edge, ＋ at the top, like a planner's spine */
-[data-ui="d"] body{padding-bottom:28px}
-[data-ui="d"] nav{top:0;right:auto;width:66px;display:flex;flex-direction:column;gap:6px;padding:calc(14px + var(--safe-t)) 5px calc(14px + var(--safe-b));border-top:0;border-right:1.5px solid var(--ink);background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
-[data-ui="d"] nav .fab{order:-1;transform:none;margin:0 auto 12px;width:50px;height:50px;border-radius:15px;box-shadow:3px 3px 0 var(--offset)}
-[data-ui="d"] nav button.tab{font-size:10.5px;padding:9px 0;border-radius:13px}
-[data-ui="d"] nav button.tab.on{background:var(--soft)}
-[data-ui="d"] #app{margin-left:66px;padding-left:12px;padding-right:12px}
-[data-ui="d"] .dayseg button{padding:6px 10px}
-[data-ui="d"] .brand .bt small{display:none}
 /* E · capture bar: no tabs at all. The bottom is a place to catch a thought; the menu holds the pages */
-[data-ui="e"] nav{display:flex;align-items:center;gap:8px;padding:8px 12px calc(10px + var(--safe-b))}
-[data-ui="e"] nav button.tab,[data-ui="e"] nav .fab{display:none}
-[data-ui="e"] .cap{display:flex;flex:1;align-items:center;min-width:0;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);padding:4px 4px 4px 14px;box-shadow:3px 3px 0 var(--offset)}
-.cap input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:none;padding:9px 0}
-.cap input::placeholder{color:var(--sub)}
-.capgo{width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--bg1);display:grid;place-items:center;border:0;cursor:pointer}
-[data-ui="e"] .menub{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 /* F · pages: swipe left and right between pages; the bar shows where you are */
-[data-ui="f"] nav{display:grid;grid-template-columns:50px 1fr 50px 62px;gap:6px;align-items:center;padding:8px 12px calc(10px + var(--safe-b))}
-[data-ui="f"] nav button.tab{display:none}
-[data-ui="f"] .pg{display:grid;place-items:center;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
-[data-ui="f"] .pglab{display:flex;flex-direction:column;align-items:center;gap:5px}
-.pglab b{font-family:var(--display);font-size:19px;color:var(--ink)}
-.pglab .dots{display:flex;gap:6px}
-.pglab .dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink)}
-.pglab .dots i.on{background:var(--ink);width:20px;border-radius:4px}
-[data-ui="f"] nav .fab{order:9;transform:none;margin:0;width:56px;height:56px;border-radius:17px}
 /* G · one-button dial: a single round button; tap it and the pages fan out around your thumb */
-[data-ui="g"] body{padding-bottom:calc(112px + var(--safe-b))}
-[data-ui="g"] nav{display:block;height:calc(100px + var(--safe-b));background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
-[data-ui="g"] nav > *{pointer-events:auto}
-[data-ui="g"] nav.open{top:0;height:auto;pointer-events:auto;background:color-mix(in srgb,var(--bg1) 78%,transparent)}
-[data-ui="g"] nav .fab{position:absolute;left:50%;bottom:calc(18px + var(--safe-b));margin:0 0 0 -33px;width:66px;height:66px;border-radius:50%;transform:none;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--offset)}
-[data-ui="g"] nav .fab .gi{transition:transform .2s}
-[data-ui="g"] nav.open .fab .gi{transform:rotate(45deg)}
-[data-ui="g"] nav button.tab,[data-ui="g"] .dialadd{display:flex;flex-direction:column;align-items:center;gap:3px;position:absolute;left:50%;bottom:calc(26px + var(--safe-b));width:70px;margin-left:-35px;padding:9px 0 7px;font-size:11.5px;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--offset);opacity:0;visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .15s,visibility .24s;cursor:pointer}
-[data-ui="g"] nav button.tab.on{background:var(--soft)}
-[data-ui="g"] nav.open button.tab,[data-ui="g"] nav.open .dialadd{opacity:1;visibility:visible}
-[data-ui="g"] nav.open [data-tab="today"]{transform:translate(-134px,-46px)}
-[data-ui="g"] nav.open [data-tab="inbox"]{transform:translate(-80px,-122px)}
-[data-ui="g"] nav.open .dialadd{transform:translate(0,-150px)}
-[data-ui="g"] nav.open [data-tab="habits"]{transform:translate(80px,-122px)}
-[data-ui="g"] nav.open [data-tab="more"]{transform:translate(134px,-46px)}
 
 /* Today pictures C–G (all follow the runway rule: planned = light fill + ink outline; busy solid; room dotted; won't fit hatched past the end) */
 .hbg{fill:var(--card)}.hln{fill:var(--spill)}
@@ -324,15 +273,6 @@ nav button.tab.on .gi .gs{opacity:.35}
 .packbox .trayh{font-size:13px;font-weight:800}
 
 /* H · minimal (2026-12-04): words, not icons; hairlines, not boxes. One big answer, one thin line, one quiet sentence. */
-[data-ui="h"] nav{display:flex;align-items:center;gap:2px;padding:6px 14px calc(8px + var(--safe-b));background:var(--bg1);border-top:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
-[data-ui="h"] nav button.tab{flex:none;padding:12px 9px;font-size:14px;font-weight:600;color:var(--sub);position:relative}
-[data-ui="h"] nav button.tab .gi{display:none}
-[data-ui="h"] nav button.tab.on{color:var(--ink);font-weight:800}
-[data-ui="h"] nav button.tab.on::after{content:"";position:absolute;left:9px;right:9px;bottom:6px;height:2px;background:var(--ink)}
-[data-ui="h"] nav .fab{order:9;margin:0 0 0 auto;transform:none;width:44px;height:44px;border-radius:50%;background:transparent;color:var(--ink);border:1.5px solid var(--ink);box-shadow:none}
-[data-ui="h"] nav .fab .gi{width:20px;height:20px}
-[data-ui="h"] nav .fab .gi .gl{stroke-width:2}
-[data-ui="h"] .brand .logo,[data-ui="h"] .brand .bt small{display:none}
 [data-ui="h"] .dayhero,[data-ui="h"] .nowcard,[data-ui="h"] .card{background:transparent;border:0;box-shadow:none;border-radius:0}
 [data-ui="h"] .dayhero{padding:18px 2px 6px}
 [data-ui="h"] .nowcard{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 2px}
@@ -352,3 +292,40 @@ nav button.tab.on .gi .gs{opacity:.35}
 .mzs{font-size:14px;color:var(--sub);margin:0 0 4px}
 [data-ui="h"] .btn,[data-ui="h"] .seg,[data-ui="h"] .seg button.on{box-shadow:none}
 [data-ui="h"] .seg button.on{outline:1.5px solid var(--ink);outline-offset:-1.5px}
+
+/* ---- Build 5 (2026-12-04): one shared bottom bar; start-up "Which day sounds like yours?" ---- */
+.onb{position:fixed;inset:0;z-index:60;background:var(--bg1);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.obin{max-width:560px;margin:0 auto;padding:calc(12px + var(--safe-t)) 18px 0;min-height:100%;display:flex;flex-direction:column}
+.obhead{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.obback{margin-right:auto}
+.obdots{display:flex;gap:6px;margin-left:auto}
+.obdots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+.obdots i.done{background:var(--ink)}
+.obdots i.on{width:22px;border-radius:4px;background:var(--ink)}
+.obt{font-size:30px;line-height:1.12;margin:10px 0 6px;outline:none}
+.obsub{color:var(--sub);font-size:15px;margin:0 0 14px}
+.obcards{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.obcard{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--offset);cursor:pointer;font:inherit}
+.obcard.on{background:var(--soft)}
+.obic{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid var(--ink);display:grid;place-items:center;background:var(--bg1)}
+.obic .gi{width:26px;height:26px}
+.obtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.obtx b{font-family:var(--display);font-size:20px;font-weight:650;line-height:1.15}
+.obtx em{font-style:italic;font-size:14.5px;color:var(--ink)}
+.obhow{font-size:13.5px;color:var(--sub);line-height:1.35}
+.obchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.obchips i{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.obfoot{display:flex;justify-content:space-between;gap:10px;padding:8px 2px calc(18px + var(--safe-b))}
+.onb .sticky{position:sticky;bottom:0;margin:auto -18px 0;margin-top:auto}
+.onb .twocol{margin-bottom:8px}
+.toggle .tl{display:flex;flex-direction:column;gap:2px}
+.toggle .tl small{font-size:13px;font-weight:500;color:var(--sub);line-height:1.35}
+.obpics{margin-bottom:10px}
+.obprev{margin:0 0 6px;pointer-events:none}
+.checkin{background:var(--card);border:1.5px dashed var(--ink);border-radius:16px;padding:12px 14px;margin:6px 0 12px;display:flex;flex-direction:column;gap:2px}
+.checkin span{font-size:13.5px;color:var(--sub)}
+.checkin .nbtns{margin-top:8px}
+.mysetup{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px}
+.mysetup .main{flex:1;min-width:0}
+.mysetup .t{font-weight:700}
+.mysetup .s{font-size:13px;color:var(--sub)}
