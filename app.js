@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '5';
+  const APP_BUILD = '6';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
