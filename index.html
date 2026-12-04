@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EFE7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1B2A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Day">
+<meta name="robots" content="noindex, nofollow">
+<meta name="app-build" content="4">
+<meta name="app-themes" content="daylight,tide,oat">
+<title>LayerGryph Daily Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>(function(){var u;try{u=new URLSearchParams(location.search).get("ui")||localStorage.getItem("dp-ui")}catch(e){}window.DP_UI=/^[a-h]$/.test(u||"")?u:"a";document.documentElement.setAttribute("data-ui",window.DP_UI)})();</script>
+<link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/lg-base.css?b=4">
+<link rel="stylesheet" href="app.css?b=4">
+<link rel="stylesheet" id="lg-theme" href="themes/daylight.css?b=4">
+</head>
+<body>
+<main id="app" class="wrap"></main>
+<nav id="tabs">
+  <button class="tab on" data-tab="today"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs"><rect x="4.5" y="8.5" width="18" height="10"/></g><g class="gl"><rect x="3" y="7" width="18" height="10"/><path d="M9 7v10M14 7v10M18 4v16"/></g></svg>Today</button>
+  <button class="tab" data-tab="inbox"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs"><rect x="4.5" y="14.5" width="18" height="7"/></g><g class="gl"><path d="M3 13l2.5-7h13L21 13v7H3z"/><path d="M3 13h5.5l1.5 2.5h4l1.5-2.5H21"/></g></svg>Inbox</button>
+  <button class="fab" id="fab" aria-label="Add"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs"></g><g class="gl"><path d="M12 4.5v15M4.5 12h15"/></g></svg></button>
+  <button class="tab" data-tab="habits"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs"><rect x="4.5" y="5.5" width="5" height="5"/><rect x="4.5" y="15.5" width="5" height="5"/></g><g class="gl"><rect x="3" y="4" width="5" height="5"/><rect x="3" y="14" width="5" height="5"/><path d="M4.4 6.4l1.3 1.3L9 4.2M11.5 6.5H21M11.5 16.5H21"/></g></svg>Routines</button>
+  <button class="tab" data-tab="more"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="gs"><rect x="5" y="12" width="3.5" height="3.5"/><rect x="11.75" y="12" width="3.5" height="3.5"/><rect x="18.5" y="12" width="3.5" height="3.5"/></g><g class="gl"><rect x="3.5" y="10.5" width="3.5" height="3.5"/><rect x="10.25" y="10.5" width="3.5" height="3.5"/><rect x="17" y="10.5" width="3.5" height="3.5"/></g></svg>More</button>
+  <form class="cap" id="cap" autocomplete="off"><input id="capin" placeholder="Catch a thought…" aria-label="Catch a thought for your Inbox" enterkeyhint="done"><button type="submit" class="capgo" id="capgo" aria-label="Add to Inbox"></button></form>
+  <button class="menub" id="menub" aria-label="Menu"></button>
+  <button class="pg" id="pgprev" aria-label="Previous page"></button><div class="pglab" id="pglab" aria-live="polite"></div><button class="pg" id="pgnext" aria-label="Next page"></button>
+  <button class="dialadd" id="dialadd"></button>
+</nav>
+<div id="layer"></div>
+<script src="lib/lg-shell.js?b=4"></script>
+<script src="lib/lg-store.js?b=4"></script>
+<script src="icons.js?b=4"></script>
+<script src="engine.js?b=4"></script>
+<script src="store.js?b=4"></script>
+<script src="starter-data.js?b=4"></script>
+<script src="app.js?b=4"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* Look "Oat": an oat-paper notebook and a pencil. Near-monochrome: lightness and texture tell the day apart,
+ * clay only for "won't fit", olive only for done. From Coolors Soft Sand (45.6K) + Neutral Elegance (23.8K). */
+:root{
+  --bg1:#F2EEE8; --bg2:#E9E3DA; --dot:#E9E3DA; --card:#FBF9F5; --line:#E0D9CE; --ink:#2E2A27; --sub:#6A625C; --mute:#6A625C; --accent:#463F3A; --accent-ink:#F8F4EE; --accent-text:#463F3A; --sav:#463F3A; --heat:#C98C78; --gold:#6B7752; --soft:#F4F0EA; --good:#5A6544; --good-bg:#F4F0EA; --warn:#2E2A27; --warn-bg:#EAD9CC; --bad:#2E2A27; --bad-bg:#EAD9CC; --glow1:#D5C4B7; --glow2:#F4F0EA; --glow3:#F4F0EA; --on-spill:var(--ink); --on-plan:var(--ink); --plan:#D5C4B7; --plan2:#E6DBD2; --fixed:#463F3A; --free:#E9E3DA; --spill:#C98C78; --done:#6B7752; --done-ink:#FFFFFF; --done-text:#5A6544; --must-bg:#EAD9CC; --offset:#D8CFC4; --shadow:4px 4px 0 #D8CFC4; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#1A1715; --bg2:#211D1A; --dot:#211D1A; --card:#25211E; --line:#3A3430; --ink:#EDE6DC; --sub:#B3A99E; --mute:#B3A99E; --accent:#E6DDD0; --accent-ink:#1A1715; --accent-text:#E6DDD0; --sav:#DCD2C6; --heat:#DDA08B; --gold:#93ABA5; --soft:#2C2723; --good:#A9C2BC; --good-bg:#2C2723; --warn:#EDE6DC; --warn-bg:#4A3A30; --bad:#EDE6DC; --bad-bg:#4A3A30; --glow1:#6B6058; --glow2:#2C2723; --glow3:#2C2723; --on-spill:var(--bg1); --on-plan:var(--ink); --plan:#6B6058; --plan2:#54493F; --fixed:#DCD2C6; --free:#2C2723; --spill:#DDA08B; --done:#93ABA5; --done-ink:#1A1715; --done-text:#A9C2BC; --must-bg:#4A3A30; --offset:#0D0B0A; --shadow:4px 4px 0 #0D0B0A; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches: ink outlines, one flat offset (2 layers max), no gradients or glass */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}

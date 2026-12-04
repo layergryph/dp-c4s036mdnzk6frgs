@@ -1,0 +1,19 @@
+/* Look "Daylight" (default draft): the paper follows YOUR day (app sets data-paper from your day start/end):
+ * peach at dawn, warm white by day, dimmer sand near day end, deep sea at night / in dark mode. Ink and runway colours never change.
+ * From Coolors Ocean Sunset (28.8K) + Soft Peachy Delight (53.1K) + Deep Sea (27.5K); _research/Daily planner palettes 2026-12-03.md */
+:root{
+  --bg1:#F3EFE7; --bg2:#ECE6DB; --dot:#ECE6DB; --card:#FFFDF8; --line:#E3DCCF; --ink:#23262F; --sub:#5C5F6C; --mute:#5C5F6C; --accent:#355070; --accent-ink:#FFFFFF; --accent-text:#355070; --sav:#3A3F4E; --heat:#DB8C9B; --gold:#4E7B4F; --soft:#F5EEE4; --good:#3F6A40; --good-bg:#F5EEE4; --warn:#23262F; --warn-bg:#F6DCCB; --bad:#23262F; --bad-bg:#F6DCCB; --glow1:#EAAC8B; --glow2:#F5EEE4; --glow3:#F5EEE4; --on-spill:var(--ink); --on-plan:var(--ink); --plan:#EAAC8B; --plan2:#F2CDB5; --fixed:#3A3F4E; --free:#ECE6DB; --spill:#DB8C9B; --done:#4E7B4F; --done-ink:#FFFFFF; --done-text:#3F6A40; --must-bg:#F6DCCB; --offset:#E9D3C3; --shadow:4px 4px 0 #E9D3C3; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#0D1B2A; --bg2:#13233A; --dot:#13233A; --card:#1B263B; --line:#2C3A55; --ink:#EEEDE8; --sub:#A9B3C4; --mute:#A9B3C4; --accent:#9FB6D6; --accent-ink:#0D1B2A; --accent-text:#BFD0E8; --sav:#D8DCE3; --heat:#E58FB0; --gold:#4FA38E; --soft:#22314A; --good:#7CC8B4; --good-bg:#22314A; --warn:#EEEDE8; --warn-bg:#3A3550; --bad:#EEEDE8; --bad-bg:#3A3550; --glow1:#E8A884; --glow2:#22314A; --glow3:#22314A; --on-spill:var(--bg1); --on-plan:var(--bg1); --plan:#E8A884; --plan2:#C98F70; --fixed:#D8DCE3; --free:#22314A; --spill:#E58FB0; --done:#4FA38E; --done-ink:#0D1B2A; --done-text:#7CC8B4; --must-bg:#3A3550; --offset:#050D16; --shadow:4px 4px 0 #050D16; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+:root[data-paper="dawn"]:not([data-theme="dark"]){--bg1:#FBEADF;--bg2:#F4DFD1;--dot:#F4DFD1;--card:#FFFBF7;--free:#F4DFD1;--soft:#FBF0E8}
+:root[data-paper="dusk"]:not([data-theme="dark"]){--bg1:#E9E2D6;--bg2:#E0D8CA;--dot:#E0D8CA;--card:#F6F1E8;--free:#E0D8CA;--soft:#EFE9DF}
+/* the look's own touches: ink outlines, one flat offset (2 layers max), no gradients or glass */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}

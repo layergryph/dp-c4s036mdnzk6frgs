@@ -1,0 +1,354 @@
+/* LayerGryph Daily Planner: the app's own components. Colours come only from tokens (themes/*.css).
+ * Runway rule for every look (palette research 2026-12-03): planned = light fill + ink outline; busy = solid dark;
+ * breathing room = dotted outline, no fill; won't fit = hatched, past the end-of-day line, in words too; accent = buttons only. */
+.muted{color:var(--sub)}
+.center{text-align:center}
+.lnk{background:none;border:0;padding:6px 2px;color:var(--accent-text);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnk.small{font-size:13px;padding:2px 0;text-align:left}
+h2 .lnk{float:right;margin-top:-4px}
+.chev{color:var(--sub);font-size:20px;margin-left:6px}
+.pill.must{background:var(--must-bg);color:var(--ink);border:1px solid var(--ink)}
+.card.pad{padding:14px 16px}
+.card h3{margin:0 0 4px}
+.card .big{font-size:34px;font-weight:800;margin:0;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv.tot{font-weight:700}
+.kv i{font-style:normal}
+
+/* top bar: brand + Today/Tomorrow */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dayseg{width:auto;flex:0 0 auto}
+.dayseg button{padding:7px 12px;font-size:14px}
+
+/* the hero: date, fit line, the sum, the runway */
+.dayhero{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--offset);border-radius:20px;padding:14px 14px 12px}
+.dayhero .hk{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);font-weight:600}
+.lightsw{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.lightsw.on{border-color:var(--ink);background:var(--must-bg)}
+.fitline{display:block;margin:6px 0 4px;font-size:21px;line-height:1.2;color:var(--ink);background:none;border:0;padding:0;text-align:left;font-weight:500}
+.fitline b{font-weight:800}
+.fitline.over{cursor:pointer}
+.fitline.over b{background:var(--spill);color:var(--on-spill);padding:0 6px;border-radius:6px;box-decoration-break:clone}
+.sums{display:flex;align-items:center;gap:6px;width:100%;border:0;background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0 10px;cursor:pointer;color:var(--ink);text-align:left}
+.sums span{display:flex;flex-direction:column}
+.sums i{font-style:normal;font-size:11px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sums b{font-size:16px;font-variant-numeric:tabular-nums}
+.sums .op{color:var(--sub);font-size:18px}
+
+/* structure A: rows of 15-minute blocks, 2 hours a row */
+.runway{display:flex;flex-direction:column;gap:5px}
+.rrow{display:flex;align-items:center;gap:8px}
+.rt{flex:0 0 60px;white-space:nowrap;font-size:12px;color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.rcells{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex:1}
+.c{display:block;height:20px;border-radius:5px;border:1.5px solid transparent}
+.legend .c{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px}
+.c.plan{background:var(--plan);border-color:var(--ink)}
+.c.fixed{background:var(--fixed);border-color:var(--fixed)}
+.c.room{border:1.5px dotted var(--sub);background:transparent}
+.c.free{background:var(--free)}
+.c.past{background:transparent;border:1.5px solid var(--line);opacity:.5}
+.c.over{background:repeating-linear-gradient(135deg,var(--spill) 0 4px,transparent 4px 7px);border-color:var(--ink)}
+.rend{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:12px}
+.rend b{flex:1;border-top:2.5px solid var(--ink);padding-top:3px;font-weight:700;color:var(--ink)}
+.rrow.spill .rt{color:var(--ink);font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--sub);font-weight:600}
+
+/* Now card */
+.nowcard{margin:14px 0 4px;background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--offset)}
+.nowcard .nk{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--sub)}
+.nowcard .nt{font-size:22px;font-weight:800;line-height:1.2;margin:4px 0 2px;color:var(--ink)}
+.nowcard .ns{font-size:14px;color:var(--sub);margin-bottom:10px}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nbtns .btn{width:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:16px;height:16px}
+.btn.slim{padding:9px 14px;font-size:15px}
+
+/* Catch up */
+.catch{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:var(--card);border:1.5px dashed var(--ink);border-radius:16px;padding:12px 14px;margin:6px 0 12px;color:var(--ink);cursor:pointer}
+.catch .ck{grid-column:1;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--sub)}
+.catch b{grid-column:1;font-size:16px}
+.catch .cs{grid-column:1;font-size:13px;color:var(--sub)}
+.catch .chev{grid-column:2;grid-row:1/4;align-self:center}
+
+/* rows */
+.row .main.tap{background:none;border:0;padding:0;text-align:left;color:inherit;flex:1;min-width:0;cursor:pointer}
+.tick{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;margin-right:12px;padding:0}
+.tick svg{width:18px;height:18px}
+.tick.on,.step.on .tick,.tick:active{background:var(--done);border-color:var(--done);color:var(--done-ink)}
+.tick.sm{width:24px;height:24px;margin-right:10px}
+.tick.sm svg{width:13px;height:13px}
+.ico.dot::before{content:"";display:block;width:10px;height:10px;border-radius:50%;border:2px solid var(--sub);margin:auto}
+.fixedico{filter:saturate(.7)}
+.quick{width:100%;text-align:left;border:1.5px dashed var(--sub);background:transparent;border-radius:14px;padding:14px;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:12px;cursor:pointer}
+
+/* habits */
+.hstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:128px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer}
+.hchip b{font-size:14px}
+.hchip i{font-style:normal;font-size:12px;color:var(--sub)}
+.hchip.on{border-color:var(--done);box-shadow:inset 0 0 0 1.5px var(--done)}
+.hchip.on i::before{content:"✓ ";color:var(--done-text);font-weight:800}
+.hdots{display:flex;gap:4px;margin-top:5px}
+.hd{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--sub)}
+.hd.on{background:var(--done);border-color:var(--done)}
+.hd.today{outline:2px solid var(--ink);outline-offset:1px}
+.row.habit .tick{margin:0 0 0 10px}
+
+/* routines */
+.card.routine{padding:12px 14px;margin-bottom:10px}
+.rhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rhead .main{flex:1}
+.step{display:flex;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
+.step .st{flex:1}
+.step .sm{color:var(--sub);font-size:13px}
+.step.on .st{text-decoration:line-through;color:var(--sub)}
+.rsteps .step:first-child{border-top:0}
+
+/* toggles and sheets */
+.toggle{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 0;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.toggle .sw{width:44px;height:26px;border-radius:999px;border:2px solid var(--ink);position:relative;flex:0 0 auto;background:transparent}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:left .15s}
+.toggle.on .sw{background:var(--accent)}
+.toggle.on .sw::after{left:21px;background:var(--accent-ink)}
+.chip.big{font-size:16px;padding:12px 16px}
+.howlong{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twobtn .btn{display:inline-flex;justify-content:center;align-items:center;gap:6px}
+.frow{padding:10px 0;border-bottom:1px solid var(--line)}
+.frow .t{font-weight:700}
+.frow .s{font-size:13px;color:var(--sub)}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fbtns .chip{padding:8px 12px}
+.field textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.sheet h3{margin:16px 0 6px}
+.sheet .chips{flex-wrap:wrap}
+
+/* focus timer: blocks of 5 minutes (our own shape, not a dial) */
+.focus{text-align:center;padding:8px 0 4px}
+.ftime{font-size:20px;color:var(--sub);margin-bottom:12px}
+.ftime b{font-size:56px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em;display:block;line-height:1}
+.fblocks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:300px;margin:0 auto}
+.fblocks i{height:26px;border-radius:6px;border:1.5px solid var(--ink);background:transparent}
+.fblocks i.on{background:var(--plan)}
+.fblocks i.now{background:linear-gradient(90deg,var(--plan) 50%,transparent 50%)}
+.fblocks i.over{background:repeating-linear-gradient(135deg,var(--spill) 0 4px,transparent 4px 7px)}
+.fsteps{text-align:left;margin:16px 0 0;padding-left:20px;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.fblocks i.now{animation:pulse 2s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.55}}
+
+/* structure B: the day stack (a glass the size of your free time) */
+.stackwrap{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:end;margin-top:4px}
+.stack{position:relative;width:84px}
+.glass{position:absolute;left:0;right:0;bottom:0;border:2px solid var(--ink);border-top:0;border-radius:0 0 14px 14px}
+.roomband{position:absolute;left:0;right:0;border-top:1.5px dotted var(--sub)}
+.sb{position:absolute;left:6px;right:6px;border-radius:5px;border:1.5px solid var(--ink);background:var(--plan)}
+.sb.routine{background:var(--plan2)}
+.sb.over{background:repeating-linear-gradient(135deg,var(--spill) 0 4px,transparent 4px 7px)}
+.rim{position:absolute;left:-6px;right:-6px;border-top:2.5px solid var(--ink)}
+.stacklist{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.sl{display:flex;align-items:center;gap:8px}
+.sl i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink);background:var(--plan);flex:0 0 auto}
+.sl.routine i{background:var(--plan2)}
+.sl.roomrow i{background:transparent;border-style:dotted;border-color:var(--sub)}
+.sl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl b{font-variant-numeric:tabular-nums}
+h1.dh{font-size:14px;margin:0;color:var(--sub);font-weight:600;letter-spacing:0}
+h2.ch{font-size:17px;margin:0 0 4px}
+.fitline .mif{display:inline-block;font-size:15px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;margin-left:4px;vertical-align:3px;white-space:nowrap}
+button.row{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+button.row:last-child{border-bottom:0}
+.fitbig{font-size:26px;font-weight:800;margin:2px 0 4px;color:var(--ink)}
+
+/* ---- Draft 2 (2026-12-04): our own type + icons, so it doesn't look like every template app ----
+ * Fonts are self-hosted (fonts/, SIL Open Font License; OFL-*.txt) and cached for offline. Latin subset only. */
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url(fonts/atkinson-next-latin.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin.woff2) format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+:root:root{--font:"Atkinson Hyperlegible Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--display:"Fraunces",Georgia,"Times New Roman",serif}
+/* The display face carries the moments that matter: the day's answer, the Now card, page titles. Body text stays hyperlegible. */
+h1,.fitline b,.fitbig,.nowcard .nt,.sheethead h2,.hero .big{font-family:var(--display);font-optical-sizing:auto;letter-spacing:-.01em}
+h1{font-weight:650}
+.fitline b,.fitbig{font-weight:700;font-variant-numeric:lining-nums}
+.nowcard .nt{font-weight:600}
+h1.dh{font-family:var(--font);font-weight:700}
+.sheethead h2{text-transform:none;letter-spacing:-.01em;font-size:21px;color:var(--ink);font-weight:650;display:flex;align-items:center;gap:8px}
+/* Icons: square ends + sharp corners, one flat offset shape behind (the cards' flat offset, in miniature). */
+.gi{width:22px;height:22px;display:block;overflow:visible}
+.gi .gl{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter}
+.gi .gs{fill:currentColor;opacity:.2;stroke:none}
+nav button.tab .gi{width:24px;height:24px}
+nav button.tab.on .gi .gs{opacity:.35}
+.fab .gi{width:28px;height:28px}
+.fab .gi .gl{stroke-width:2.6}
+.ico{color:var(--ink)}
+.ico .gt{font-size:19px}
+.sheethead h2 .gi{width:24px;height:24px}
+.lightsw .gi{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:6px}
+.hchip > span .gi{width:20px;height:20px}
+.icpick{display:flex;flex-wrap:wrap;gap:8px}
+.icb{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.icb.on{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+
+/* ---- Draft 3 (2026-12-04): seven layouts. Each = its own way of moving around + its own Today picture. ---- */
+.cap,.menub,.pg,.pglab,.dialadd{display:none}
+/* B · floating dock: a detached card-style dock, icons only, the open page shows its name; ＋ docks at the end */
+[data-ui="b"] nav{left:12px;right:12px;bottom:calc(12px + var(--safe-b));display:flex;align-items:center;gap:4px;padding:6px;border:1.5px solid var(--ink);border-radius:22px;background:var(--card);box-shadow:4px 4px 0 var(--offset);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-ui="b"] nav button.tab{flex:1;flex-direction:row;justify-content:center;gap:6px;padding:11px 0;border-radius:15px;font-size:0}
+[data-ui="b"] nav button.tab.on{flex:1.9;background:var(--soft);font-size:13px}
+[data-ui="b"] nav .fab{order:9;transform:none;margin:0;width:50px;height:50px;border-radius:16px;box-shadow:none}
+/* C · top tabs: page names along the top like a notebook's tabs; ＋ sits alone in the corner */
+[data-ui="c"] body{padding-bottom:calc(96px + var(--safe-b))}
+[data-ui="c"] nav{top:0;bottom:auto;display:flex;gap:4px;align-items:center;padding:calc(8px + var(--safe-t)) 12px 8px;border-top:0;border-bottom:1.5px solid var(--ink);background:var(--bg1);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-ui="c"] #app{padding-top:calc(66px + var(--safe-t))}
+[data-ui="c"] nav button.tab{flex-direction:row;gap:6px;padding:8px 11px;border-radius:999px;font-size:13px;color:var(--sub)}
+[data-ui="c"] nav button.tab .gi{width:18px;height:18px}
+[data-ui="c"] nav button.tab.on{background:var(--ink);color:var(--bg1)}
+[data-ui="c"] nav .fab{position:fixed;right:18px;bottom:calc(20px + var(--safe-b));transform:none;margin:0;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--offset)}
+/* D · side rail: a slim rail down the left edge, ＋ at the top, like a planner's spine */
+[data-ui="d"] body{padding-bottom:28px}
+[data-ui="d"] nav{top:0;right:auto;width:66px;display:flex;flex-direction:column;gap:6px;padding:calc(14px + var(--safe-t)) 5px calc(14px + var(--safe-b));border-top:0;border-right:1.5px solid var(--ink);background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-ui="d"] nav .fab{order:-1;transform:none;margin:0 auto 12px;width:50px;height:50px;border-radius:15px;box-shadow:3px 3px 0 var(--offset)}
+[data-ui="d"] nav button.tab{font-size:10.5px;padding:9px 0;border-radius:13px}
+[data-ui="d"] nav button.tab.on{background:var(--soft)}
+[data-ui="d"] #app{margin-left:66px;padding-left:12px;padding-right:12px}
+[data-ui="d"] .dayseg button{padding:6px 10px}
+[data-ui="d"] .brand .bt small{display:none}
+/* E · capture bar: no tabs at all. The bottom is a place to catch a thought; the menu holds the pages */
+[data-ui="e"] nav{display:flex;align-items:center;gap:8px;padding:8px 12px calc(10px + var(--safe-b))}
+[data-ui="e"] nav button.tab,[data-ui="e"] nav .fab{display:none}
+[data-ui="e"] .cap{display:flex;flex:1;align-items:center;min-width:0;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);padding:4px 4px 4px 14px;box-shadow:3px 3px 0 var(--offset)}
+.cap input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:none;padding:9px 0}
+.cap input::placeholder{color:var(--sub)}
+.capgo{width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--bg1);display:grid;place-items:center;border:0;cursor:pointer}
+[data-ui="e"] .menub{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+/* F · pages: swipe left and right between pages; the bar shows where you are */
+[data-ui="f"] nav{display:grid;grid-template-columns:50px 1fr 50px 62px;gap:6px;align-items:center;padding:8px 12px calc(10px + var(--safe-b))}
+[data-ui="f"] nav button.tab{display:none}
+[data-ui="f"] .pg{display:grid;place-items:center;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+[data-ui="f"] .pglab{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pglab b{font-family:var(--display);font-size:19px;color:var(--ink)}
+.pglab .dots{display:flex;gap:6px}
+.pglab .dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink)}
+.pglab .dots i.on{background:var(--ink);width:20px;border-radius:4px}
+[data-ui="f"] nav .fab{order:9;transform:none;margin:0;width:56px;height:56px;border-radius:17px}
+/* G · one-button dial: a single round button; tap it and the pages fan out around your thumb */
+[data-ui="g"] body{padding-bottom:calc(112px + var(--safe-b))}
+[data-ui="g"] nav{display:block;height:calc(100px + var(--safe-b));background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+[data-ui="g"] nav > *{pointer-events:auto}
+[data-ui="g"] nav.open{top:0;height:auto;pointer-events:auto;background:color-mix(in srgb,var(--bg1) 78%,transparent)}
+[data-ui="g"] nav .fab{position:absolute;left:50%;bottom:calc(18px + var(--safe-b));margin:0 0 0 -33px;width:66px;height:66px;border-radius:50%;transform:none;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--offset)}
+[data-ui="g"] nav .fab .gi{transition:transform .2s}
+[data-ui="g"] nav.open .fab .gi{transform:rotate(45deg)}
+[data-ui="g"] nav button.tab,[data-ui="g"] .dialadd{display:flex;flex-direction:column;align-items:center;gap:3px;position:absolute;left:50%;bottom:calc(26px + var(--safe-b));width:70px;margin-left:-35px;padding:9px 0 7px;font-size:11.5px;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--offset);opacity:0;visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .15s,visibility .24s;cursor:pointer}
+[data-ui="g"] nav button.tab.on{background:var(--soft)}
+[data-ui="g"] nav.open button.tab,[data-ui="g"] nav.open .dialadd{opacity:1;visibility:visible}
+[data-ui="g"] nav.open [data-tab="today"]{transform:translate(-134px,-46px)}
+[data-ui="g"] nav.open [data-tab="inbox"]{transform:translate(-80px,-122px)}
+[data-ui="g"] nav.open .dialadd{transform:translate(0,-150px)}
+[data-ui="g"] nav.open [data-tab="habits"]{transform:translate(80px,-122px)}
+[data-ui="g"] nav.open [data-tab="more"]{transform:translate(134px,-46px)}
+
+/* Today pictures C–G (all follow the runway rule: planned = light fill + ink outline; busy solid; room dotted; won't fit hatched past the end) */
+.hbg{fill:var(--card)}.hln{fill:var(--spill)}
+.sunarc svg{width:100%;display:block;margin-top:4px}
+.sunarc .a{fill:none;stroke-width:24}
+.sunarc .ao{fill:none;stroke:var(--ink);stroke-width:28}
+.sunarc .a.plan{stroke:var(--plan)}.sunarc .a.plan.rt{stroke:var(--plan2)}
+.sunarc .a.fixed{stroke:var(--fixed);stroke-width:28}
+.sunarc .a.free{stroke:var(--free)}
+.sunarc .a.past{stroke:var(--line);stroke-width:8}
+.sunarc .a.roombg{stroke:var(--card);stroke-width:24}
+.sunarc .a.roomdot{stroke:var(--sub);stroke-width:4;stroke-dasharray:.1 7;stroke-linecap:round}
+.sunarc .hz{stroke:var(--ink);stroke-width:2.5}
+.sunarc .sun{fill:var(--plan);stroke:var(--ink);stroke-width:2}
+.sunarc text{fill:var(--ink);font-family:var(--font)}
+.sunarc .abig{font-family:var(--display);font-size:34px;font-weight:700;text-anchor:middle}
+.sunarc .asub,.sunarc .atk{font-size:12px;text-anchor:middle;fill:var(--sub);font-weight:600}
+.sunarc .aend{font-size:12px;font-weight:700}
+.sunarc .aover{font-size:12.5px;font-weight:800}
+.tline{position:relative;margin:8px 0 6px 0}
+.th{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.th span{position:absolute;left:0;top:-8px;font-size:11px;color:var(--sub);font-weight:600;background:var(--card);padding-right:4px}
+.tcol{position:absolute;left:46px;right:0;top:0;bottom:0}
+.tb{position:absolute;left:0;right:0;border-radius:6px;padding:2px 8px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;font-size:12px;line-height:1.2}
+.tb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tb i{font-style:normal;font-size:11px}
+.tb.plan{background:var(--plan);border:1.5px solid var(--ink);color:var(--on-plan)}.tb.plan.rt{background:var(--plan2)}
+.tb.fixed{background:var(--fixed);color:var(--bg1)}
+.tb.room{border:1.5px dotted var(--sub);background:transparent}
+.tb.past{background:transparent;border:1.5px solid var(--line);opacity:.5}
+.tb.over{background:repeating-linear-gradient(135deg,var(--spill) 0 4px,transparent 4px 7px);border:1.5px solid var(--ink)}
+.tb.over b{background:var(--card);color:var(--ink);align-self:flex-start;padding:0 4px;border-radius:4px}
+.tnow{position:absolute;left:40px;right:0;border-top:2px solid var(--accent-text);z-index:2}
+.tnow span{position:absolute;left:-40px;top:-9px;font-size:11px;font-weight:800;color:var(--accent-text);background:var(--card)}
+.tend{position:absolute;left:0;right:0;border-top:2.5px solid var(--ink);z-index:2}
+.tend span{position:absolute;right:0;top:-18px;font-size:11px;font-weight:800;color:var(--ink);background:var(--card);padding:0 4px}
+.tover{position:absolute;left:0;font-size:12px;font-weight:800;color:var(--ink);width:44px;line-height:1.1}
+.receipt{background:var(--card);border:1.5px dashed var(--ink);border-radius:6px;padding:12px 14px 10px;margin:8px 0 4px;font-variant-numeric:tabular-nums;position:relative}
+.receipt .rh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:8px}
+.rl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0;color:var(--ink)}
+.rl span{min-width:0}.rl i{font-style:normal;color:var(--sub);font-size:12px}
+.rl b{font-weight:600;white-space:nowrap}
+.rl.sub{color:var(--sub)}.rl.sub b{color:var(--ink)}
+.rl.tot{font-weight:800;border-top:1.5px solid var(--ink);margin-top:3px;padding-top:5px}.rl.tot b{font-weight:800}
+.rcut{border-top:2px dashed var(--line);margin:9px -14px}
+.stamp{display:block;margin:12px auto 6px;font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:6px 16px;transform:rotate(-2.5deg);background:var(--must-bg);text-align:center;cursor:pointer}
+.stamp small{display:block;font-family:var(--font);font-size:13px;font-weight:700;color:var(--accent-text)}
+.stamp.ok{background:transparent;width:max-content;cursor:default}
+.rfoot{font-size:12px;color:var(--sub);text-align:center;margin:4px 0 0}
+.dparts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.dp{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.dp.gone{opacity:.6}
+.dph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dph b{font-family:var(--display);font-size:19px;font-weight:650;color:var(--ink)}
+.dph span{font-size:12px;color:var(--sub);font-weight:600}
+.dph i{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+.dpbar{display:flex;gap:2px;margin:8px 0 6px;height:18px}
+.dpbar .c{height:18px;min-width:2px;border-radius:4px}
+.dpl{display:flex;flex-wrap:wrap;gap:4px 6px}
+.dpl span{font-size:12.5px;padding:2px 8px;border-radius:999px;border:1.5px solid var(--ink);background:var(--plan2);color:var(--on-plan)}
+.dp.spillp{border:1.5px solid var(--ink)}
+.dp.spillp .dpl span{background:var(--card);color:var(--ink)}
+.packbox svg{width:100%;display:block;margin-top:6px}
+.packbox .box{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 4}
+.packbox .inner{fill:var(--free);stroke:var(--ink);stroke-width:2}
+.packbox .b{stroke:var(--ink);stroke-width:1.5}
+.packbox .b.plan{fill:var(--plan)}.packbox .b.plan.rt{fill:var(--plan2)}
+.packbox .b.spare{fill:var(--card);stroke-dasharray:3 3}
+.packbox text{fill:var(--ink);font-family:var(--font)}
+.packbox .bt{font-size:12px;font-weight:700;fill:var(--on-plan)}
+.packbox .bt.sp,.packbox .bm.sp{fill:var(--ink)}
+.packbox .bm{font-size:11px;font-weight:600;fill:var(--on-plan)}
+.packbox .b.over + text,.packbox .b.over + text + text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.packbox .trayh{font-size:13px;font-weight:800}
+
+/* H · minimal (2026-12-04): words, not icons; hairlines, not boxes. One big answer, one thin line, one quiet sentence. */
+[data-ui="h"] nav{display:flex;align-items:center;gap:2px;padding:6px 14px calc(8px + var(--safe-b));background:var(--bg1);border-top:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-ui="h"] nav button.tab{flex:none;padding:12px 9px;font-size:14px;font-weight:600;color:var(--sub);position:relative}
+[data-ui="h"] nav button.tab .gi{display:none}
+[data-ui="h"] nav button.tab.on{color:var(--ink);font-weight:800}
+[data-ui="h"] nav button.tab.on::after{content:"";position:absolute;left:9px;right:9px;bottom:6px;height:2px;background:var(--ink)}
+[data-ui="h"] nav .fab{order:9;margin:0 0 0 auto;transform:none;width:44px;height:44px;border-radius:50%;background:transparent;color:var(--ink);border:1.5px solid var(--ink);box-shadow:none}
+[data-ui="h"] nav .fab .gi{width:20px;height:20px}
+[data-ui="h"] nav .fab .gi .gl{stroke-width:2}
+[data-ui="h"] .brand .logo,[data-ui="h"] .brand .bt small{display:none}
+[data-ui="h"] .dayhero,[data-ui="h"] .nowcard,[data-ui="h"] .card{background:transparent;border:0;box-shadow:none;border-radius:0}
+[data-ui="h"] .dayhero{padding:18px 2px 6px}
+[data-ui="h"] .nowcard{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 2px}
+[data-ui="h"] .card{border-top:1px solid var(--line)}
+[data-ui="h"] .catch{border:0;border-left:2px solid var(--ink);border-radius:0;background:transparent;padding:6px 12px}
+[data-ui="h"] .lightsw{background:transparent;border-color:var(--line)}
+[data-ui="h"] .gi .gs{opacity:0}
+.mz{display:block;font-family:var(--display);font-size:44px;line-height:1.05;letter-spacing:-.02em;font-weight:400;color:var(--ink);margin:14px 0 14px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.mz b{font-weight:700}
+.mz.over b{color:var(--ink);text-decoration:underline;text-decoration-color:var(--spill);text-decoration-thickness:6px;text-underline-offset:6px}
+.mzl{display:flex;height:4px;gap:2px;margin:0 0 10px}
+.mzl i{display:block;min-width:2px}
+.mzl .p{background:var(--ink)}
+.mzl .s{background:var(--line)}
+.mzl .r{background:repeating-linear-gradient(90deg,var(--sub) 0 2px,transparent 2px 5px)}
+.mzl .o{background:var(--spill)}
+.mzs{font-size:14px;color:var(--sub);margin:0 0 4px}
+[data-ui="h"] .btn,[data-ui="h"] .seg,[data-ui="h"] .seg button.on{box-shadow:none}
+[data-ui="h"] .seg button.on{outline:1.5px solid var(--ink);outline-offset:-1.5px}

@@ -1,0 +1,16 @@
+/* Look "Tide": a still harbour at 7 am. Mist paper, sea-ink, aqua blocks, peach for "won't fit", brass for done.
+ * From Coolors Ocean Pearl Delight (52.2K), in line with Pantone 2027 Aqua Splash. No mid-teal fill (our Gift Tracker's patina). */
+:root{
+  --bg1:#EAF4F4; --bg2:#DDECEC; --dot:#DDECEC; --card:#FFFFFF; --line:#D3E4E4; --ink:#13343B; --sub:#4A666B; --mute:#4A666B; --accent:#13343B; --accent-ink:#FFFFFF; --accent-text:#13343B; --sav:#2C5560; --heat:#E29578; --gold:#8A6A1E; --soft:#F1F8F8; --good:#7A5D16; --good-bg:#F1F8F8; --warn:#13343B; --warn-bg:#FFE3D6; --bad:#13343B; --bad-bg:#FFE3D6; --glow1:#9ED8CF; --glow2:#F1F8F8; --glow3:#F1F8F8; --on-spill:var(--ink); --on-plan:var(--ink); --plan:#9ED8CF; --plan2:#C9EAE5; --fixed:#2C5560; --free:#DDECEC; --spill:#E29578; --done:#8A6A1E; --done-ink:#FFFFFF; --done-text:#7A5D16; --must-bg:#FFE3D6; --offset:#BFDDD8; --shadow:4px 4px 0 #BFDDD8; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#0A1C20; --bg2:#0F252A; --dot:#0F252A; --card:#12292E; --line:#23444B; --ink:#E6F2F1; --sub:#9DBDBE; --mute:#9DBDBE; --accent:#9ED8CF; --accent-ink:#0A1C20; --accent-text:#9ED8CF; --sav:#D3E8E5; --heat:#F2A88A; --gold:#E2B65A; --soft:#18363C; --good:#E2B65A; --good-bg:#18363C; --warn:#E6F2F1; --warn-bg:#3A2E25; --bad:#E6F2F1; --bad-bg:#3A2E25; --glow1:#5FB3A7; --glow2:#18363C; --glow3:#18363C; --on-spill:var(--bg1); --on-plan:#020B0D; --plan:#5FB3A7; --plan2:#3F8C82; --fixed:#D3E8E5; --free:#18363C; --spill:#F2A88A; --done:#E2B65A; --done-ink:#0A1C20; --done-text:#E2B65A; --must-bg:#3A2E25; --offset:#03100F; --shadow:4px 4px 0 #03100F; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches: ink outlines, one flat offset (2 layers max), no gradients or glass */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}
