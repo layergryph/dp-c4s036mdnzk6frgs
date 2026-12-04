@@ -329,3 +329,17 @@ nav button.tab.on .gi .gs{opacity:.35}
 .mysetup .main{flex:1;min-width:0}
 .mysetup .t{font-weight:700}
 .mysetup .s{font-size:13px;color:var(--sub)}
+
+/* C · Sun arc, build 5: one calm track (owner: "this looks weird") */
+.sunarc .a{fill:none;stroke-width:22;stroke-linecap:butt}
+.sunarc .a.track{stroke:var(--free);stroke-linecap:round}
+.sunarc .a.plan{stroke:var(--plan)}
+.sunarc .a.fixed{stroke:var(--fixed);stroke-width:22}
+.sunarc .a.past{stroke:var(--line)}
+.sunarc .a.roombg{stroke:var(--free);stroke-width:22}
+.sunarc .a.roomdot{stroke:var(--sub);stroke-width:2.5;stroke-dasharray:.1 6;stroke-linecap:round}
+.sunarc .a.spillo{stroke:var(--ink);stroke-width:24;stroke-linecap:round}
+.sunarc .a.spill{stroke-width:20;stroke-linecap:round}
+.sunarc .sunring{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.sunarc .sun{fill:var(--accent-text);stroke:none}
+.sunarc .hz{stroke:var(--line);stroke-width:2}

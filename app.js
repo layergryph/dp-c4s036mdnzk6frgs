@@ -215,24 +215,26 @@
     const ang = m => m <= rw.end ? Math.PI * (1 - (m - S) / span) : -Math.PI * (m - rw.end) / span * k;
     const P = (a, rr = R) => `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy - rr * Math.sin(a)).toFixed(1)}`;
     const arc = (a0, a1, rr = R) => `M${P(a0, rr)}A${rr} ${rr} 0 ${a0 - a1 > Math.PI ? 1 : 0} 1 ${P(a1, rr)}`;
-    const g = 0.006; let body = '';
-    for (const sg of segs) { const a0 = ang(sg.from), a1 = ang(sg.to); if (a0 - a1 < 0.002) continue;
-      const c = segCls(sg.type);
-      if (c.startsWith('plan')) body += `<path d="${arc(a0 - g, a1 + g)}" class="ao"/><path d="${arc(a0 - g, a1 + g)}" class="a ${c}"/>`;
-      else if (c === 'room') body += `<path d="${arc(a0, a1)}" class="a roombg"/><path d="${arc(a0, a1)}" class="a roomdot"/>`;
-      else body += `<path d="${arc(a0, a1)}" class="a ${c}"/>`; }
-    for (const sg of spill) { const a0 = ang(sg.from), a1 = ang(sg.to); if (a0 - a1 < 0.002) continue;
-      body += `<path d="${arc(a0 - g, a1 + g)}" class="ao"/><path d="${arc(a0 - g, a1 + g)}" class="a" stroke="url(#dph-c)"/>`; }
+    // build 5: one calm track. Neighbouring pieces of the same kind merge (no chopped blocks), a thin card-coloured gap
+    // separates kinds, the ends are round, and "now" sits ON the track.
+    const kind = t => ({ task: 'plan', routine: 'plan', busy: 'fixed', room: 'plan', past: 'past' }[t] || 'free'), runs = [];   // room travels with the plan here, so the stretch reads as one
+    for (const sg of segs) { const k = kind(sg.type), last = runs[runs.length - 1];
+      if (last && last.k === k && Math.abs(last.to - sg.from) < 1) last.to = sg.to; else runs.push({ k, from: sg.from, to: sg.to }); }
+    const g = 0.012; let body = `<path d="${arc(Math.PI, 0)}" class="a track"/>`;
+    for (const x of runs) { if (x.k === 'free') continue; const a0 = ang(x.from) - (x.from > S ? g : 0), a1 = ang(x.to) + (x.to < rw.end ? g : 0); if (a0 - a1 < 0.004) continue;
+      body += x.k === 'room' ? `<path d="${arc(a0, a1)}" class="a roombg"/><path d="${arc(a0, a1)}" class="a roomdot"/>` : `<path d="${arc(a0, a1)}" class="a ${x.k}"/>`; }
+    if (spill.length) { const a0 = ang(rw.end) - g, a1 = ang(rw.end + rw.spill);
+      body += `<path d="${arc(a0, a1)}" class="a spillo"/><path d="${arc(a0, a1)}" class="a spill" stroke="url(#dph-c)"/>`; }
     const depth = rw.spill ? R * Math.sin(Math.min(below, Math.PI / 2)) + 34 : 30, H = cy + depth;
     const n = d === today() ? nowP().min : null;
-    const sun = n != null && n >= S && n <= rw.end ? `<circle cx="${P(ang(n), R + 25).split(' ')[0]}" cy="${P(ang(n), R + 25).split(' ')[1]}" r="7" class="sun"/>` : '';
+    const sun = n != null && n >= S && n <= rw.end ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="13" class="sunring"/><circle cx="${x}" cy="${y}" r="5.5" class="sun"/>`)(P(ang(n)).split(' ')) : '';
     const ticks = [720, 1080].filter(m => m > S + 30 && m < rw.end - 30).map(m => { const [x, y] = P(ang(m), R - 30).split(' '); return `<text x="${x}" y="${(+y + 4).toFixed(1)}" class="atk">${clock(m).replace(':00', '')}</text>`; }).join('');
     return `<div class="sunarc" role="img" aria-label="${fitLabel(r)}"><svg viewBox="0 -14 340 ${(H + 14).toFixed(0)}">${HATCH('dph-c')}
       <line x1="4" y1="${cy}" x2="336" y2="${cy}" class="hz"/>${body}${sun}${ticks}
       <text x="${cx}" y="${cy - 52}" class="abig">${fmt(r.window)}</text><text x="${cx}" y="${cy - 30}" class="asub">left in your day</text>
       <text x="${cx - R}" y="${cy + 20}" class="aend" text-anchor="middle">${clock(S)}</text><text x="${rw.spill ? cx + R - 26 : cx + R}" y="${cy + 20}" class="aend" text-anchor="${rw.spill ? 'end' : 'middle'}">${rw.spill ? '' : 'End '}${clock(rw.end)}</text>
       ${rw.spill ? `<text x="${cx + R - 30}" y="${(cy + depth - 12).toFixed(0)}" class="aover" text-anchor="end">+${fmt(rw.spill)} after the end of the day</text>` : ''}</svg></div>
-      <div class="legend"><span><i class="c plan"></i>Planned</span><span><i class="c fixed"></i>Busy</span><span><i class="c room"></i>Room</span><span><i class="c free"></i>Free</span>${rw.spill ? '<span><i class="c over"></i>Won\'t fit</span>' : ''}</div>`;
+      <div class="legend"><span><i class="c plan"></i>Planned + room</span><span><i class="c fixed"></i>Busy</span><span><i class="c free"></i>Free</span>${rw.spill ? '<span><i class="c over"></i>Won\'t fit</span>' : ''}</div>`;
   }
 
   // D: Timeline. A calendar column: each thing at its real time and real length; won't-fit hangs under the end-of-day line.
