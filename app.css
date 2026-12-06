@@ -420,3 +420,49 @@ nav button.tab.on .gi .gs{opacity:.35}
 .howto li{counter-increment:hw;position:relative;padding:12px 0 12px 44px;border-bottom:1.5px solid var(--line);font-size:16px;line-height:1.4;color:var(--ink)}
 .howto li::before{content:counter(hw);position:absolute;left:0;top:10px;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
 .howto .inl{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* build 13: the garden. Ink outlines and flat fills in the look's own colours, like a botanical print. */
+.garden{margin:6px 0 2px}
+.gscene{position:relative;margin:0 -6px}
+.gsvg{display:block;width:100%;height:auto}
+.gsvg *{vector-effect:none}
+.g-stem{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round}
+.g-stem.thin{stroke-width:1.2}
+.g-leaf,.g-new,.g-bloom,.g-bud,.g-petal,.g-crown,.g-stone,.g-wing{stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
+.g-leaf{fill:var(--soft)}
+.g-new{fill:var(--plan)}
+.g-bloom{fill:var(--spill)}
+.g-bud,.g-bloom2{fill:var(--done)}
+.g-bloom2{stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
+.g-pond{fill:var(--done);fill-opacity:.35;stroke:var(--ink);stroke-width:1.3}
+.g-petal{fill:var(--card);stroke-width:1}
+.g-eye{fill:var(--plan);stroke:var(--ink);stroke-width:.9}
+.g-dot{fill:var(--bg1)}
+.g-wing{fill:var(--card);stroke-width:1}
+.g-vein{fill:none;stroke:var(--ink);stroke-width:.9}
+.g-trunk{fill:var(--ink)}
+.g-crown{fill:var(--soft)}
+.g-grass{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round}
+.g-soil{fill:var(--bg2)}
+.g-ground{fill:none;stroke:var(--ink);stroke-width:1.6}
+.g-hill{fill:var(--bg2);stroke:var(--line);stroke-width:1.2}
+.g-far{fill:var(--soft);stroke:var(--line);stroke-width:1}
+.g-fence{fill:none;stroke:var(--sub);stroke-width:1.2;stroke-linecap:round}
+.g-stone{fill:var(--card)}
+.gtap{position:absolute;top:0;bottom:0;background:none;border:0;padding:0 2px 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;color:var(--ink);font:inherit;min-width:0;border-radius:12px}
+.gtap b{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtap i{font-style:normal;font-size:11.5px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtap:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.gline{font-size:14px;color:var(--sub);margin:8px 0 4px}
+.gline b{color:var(--ink)}
+.gvis{font-size:14px;color:var(--sub);margin:2px 0 4px}
+.gnote{border:1.5px solid var(--ink);border-radius:14px;background:var(--card);padding:12px 14px;margin:10px 0 4px;box-shadow:var(--shadow)}
+.gnote small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--accent-text);margin-bottom:2px}
+.gnote p{font-family:var(--display);font-size:19px;line-height:1.25;margin:0}
+.garden.empty{padding:8px 0 4px}
+.gbig{font-family:var(--display);font-size:26px;line-height:1.15;margin:2px 0 6px}
+.gsteps{list-style:none;margin:10px 0 14px;padding:0;border-top:1.5px solid var(--line)}
+.gsteps li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1.5px solid var(--line);font-size:16px}
+.gsteps i{font-style:normal;color:var(--sub);white-space:nowrap}
+.lnk.gl{display:block;margin:12px auto 4px}
+[data-ui="i"] .dayhero{background:transparent;border:0;box-shadow:none;border-radius:0;padding:18px 2px 6px}
+.gvh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

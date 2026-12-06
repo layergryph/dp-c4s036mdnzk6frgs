@@ -83,6 +83,7 @@
     const later = [
       T('Return library books', d(-1), 10, { moved: 3, area: 'Errands' }),
       T('Birthday card for Dad', d(2), 15, { area: 'People' }),
+      T('Paint the hallway', d(3), 60, { area: 'Home', steps: [{ id: 's0', t: 'Buy paint and tape', done: true }, { id: 's1', t: 'Move furniture, cover floor', done: true }, { id: 's2', t: 'First coat', done: false }, { id: 's3', t: 'Second coat', done: false }] }),
       T('Recycling out', d(-12), 5, { repeat: { every: 'days', days: [E.dow(d(-1))] }, area: 'Home' }),
     ];
     const inbox = ['Look up swimming lessons', 'New phone case?', 'Gym: cancel or keep', 'Fix the squeaky door', 'Ideas for the holiday'].map(t => T(t, null, null));
@@ -92,6 +93,7 @@
     const ws = E.weekStartOf(today, 1), habitTicks = [];
     for (let i = 1; i <= 21; i++) { const x = d(-i); if (i % 3 !== 0) habitTicks.push({ habit: 'walk', date: x }); if (i % 4 !== 1) habitTicks.push({ habit: 'read', date: x }); if (i % 3 === 0) habitTicks.push({ habit: 'plants', date: x }); }
     const routineTicks = {}; routineTicks['am|' + today] = ['a1', 'a2'];
+    for (let i = 1; i <= 34; i++) { if (i % 6 !== 0) routineTicks['am|' + d(-i)] = ['a1', 'a2', 'a3', 'a4', 'a5']; if (i % 3 !== 1 && i < 20) routineTicks['pm|' + d(-i)] = ['b1', 'b2', 'b3', 'b4']; }
     return { version: 1, settings, tasks: past.concat(todays, later, inbox), appts, routines: [MORNING(), EVENING()], routineTicks, habits,
       habitTicks: habitTicks.filter(h => h.date >= E.addDays(ws, -21)), log: [], light: {} };
   };

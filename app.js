@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '12';
+  const APP_BUILD = '13';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
@@ -384,8 +384,56 @@
       return `<button class="hchip ${on ? 'on' : ''}" data-habit="${h.id}" data-d="${d}" aria-pressed="${on}"><span>${DPIcon(h.icon || 'dot')}</span><b>${esc(h.name)}</b><i>${w.done} of ${w.target} this week</i></button>`; }).join('')}</div>`;
   }
 
+  // ---------- the garden (build 13): a Today picture of what the work has added up to. The engine decides growth
+  // (E.garden); garden.js only draws. ?gpeek=N is for review boards only: it pretends N more days were tended.
+  function gardenState() {
+    const n = +qp.get('gpeek') || 0, fresh = qp.get('gfresh') === '1'; if (!n && !fresh) return state;
+    const s = clone(), t = today();
+    if (fresh) { s.routineTicks = {}; s.habitTicks = []; s.tasks = s.tasks.filter(x => x.status !== 'done' && !(x.steps || []).length); }
+    for (let i = 1; i <= n; i++) { const d = E.addDays(t, -i); s.routines.forEach((r, k) => { if ((i * 7 + k * 3) % 8 !== 0) s.routineTicks[r.id + '|' + d] = r.steps.map(x => x.id); });
+      s.habits.forEach((h, k) => { if ((i + k) % 2 === 0 && !s.habitTicks.some(x => x.habit === h.id && x.date === d)) s.habitTicks.push({ habit: h.id, date: d }); });
+      if (i % 3 === 0) s.tasks.push({ id: 'gp' + i, title: 'Past job', status: 'done', day: d, steps: i % 30 === 0 ? [{ id: 'a', t: 'a' }, { id: 'b', t: 'b' }, { id: 'c', t: 'c' }] : undefined }); }
+    return s;
+  }
+  const dayWord = n => n + (n === 1 ? ' day' : ' days');
+  function gardenPic() {
+    const g = E.garden(gardenState(), today());
+    if (!g.plants.length) return `<div class="garden empty"><p class="note">Nothing planted yet. Add a routine and it goes in the ground.</p><button class="btn slim" data-act="newroutine">Plant a routine</button></div>`;
+    const sc = DPGarden.scene(g), grew = g.plants.filter(p => p.grew), v = g.visitors[0];
+    const taps = sc.cols.map((c, i) => { const p = g.plants[i];
+      return `<button class="gtap" data-plant="${p.id}" style="left:${c.left}%;width:${c.width}%"><b>${esc(p.name)}</b><i>${p.tendedToday ? 'tended today' : p.days ? dayWord(p.days) : 'planted'}</i><span class="gvh">, ${p.stageName.toLowerCase()}. Open</span></button>`; }).join('');
+    const note = grew.length ? `<div class="gnote"><small>New growth</small><p>${grew.map(p => `${esc(p.name)} is now ${p.stageName === 'In bud' || p.stageName === 'In bloom' ? p.stageName.toLowerCase() : 'a ' + p.stageName.toLowerCase()}.`).join(' ')}</p></div>`
+      : v ? `<p class="gvis">A ${v.kind} is visiting. ${esc(v.why)}</p>` : '';
+    return `<div class="garden"><div class="gscene">${sc.svg}${taps}</div>
+      <p class="gline"><b>${g.plotName}</b> · ${dayWord(g.days)} tended${g.minutes >= 60 ? ', ' + fmt(g.minutes) : ''}</p>${note}</div>`;
+  }
+  function plantSheet(rid) {
+    const d = today(), draw = () => {
+      const g = E.garden(gardenState(), d), p = g.plants.find(x => x.id === rid), rt = R(rid); if (!p || !rt) return closeSheet();
+      const fullMin = rt.steps.reduce((a, x) => a + x.min, 0), perDay = 1 + fullMin / 120, more = p.next ? Math.max(1, Math.ceil((p.next.points - p.points) / perDay)) : 0;
+      openSheet(`<div class="sheethead"><h2>${DPIcon(rt.icon || '')} ${esc(rt.name)}</h2><p class="note">${p.stageName}${rt.start != null ? ' · ' + E.clock(rt.start) : ''}</p></div>
+        <p class="gbig"><b>${dayWord(p.days)}</b>${p.minutes ? ` · ${fmt(p.minutes)} tended` : ' tended'}</p>
+        ${DPGarden.single(p)}
+        <p class="note">${p.next ? `Next: ${p.next.name.toLowerCase()}, in about ${dayWord(more).replace(' day', ' more day')}.` : 'This is as tall as it grows. It keeps spreading.'} A missed day adds nothing and takes nothing away.</p>
+        <ul class="gsteps">${rt.steps.map(x => `<li><span>${esc(x.t)}</span><i>${x.min} min</i></li>`).join('')}</ul>
+        <div class="sticky twobtn">${p.tendedToday ? `<button class="btn" data-pundo>Undo</button><button class="btn primary" data-pclose>Tended today</button>`
+          : `<button class="btn" data-pno>Didn't happen</button><button class="btn primary" data-ptend>Tend today</button>`}</div>
+        <button class="lnk gl" data-psteps>Go through the steps one by one</button>`, sh => {
+        sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
+          if (x.pclose !== undefined) return closeSheet();
+          if (x.psteps !== undefined) { closeSheet(); return routineSheet(rid); }
+          if (x.pno !== undefined) { closeSheet(); return answerRoutine(rid, d, false); }
+          if (x.pundo !== undefined) { const s = clone(); delete s.routineTicks[rid + '|' + d]; await commit(s, null); return draw(); }
+          if (x.ptend !== undefined) { await answerRoutine(rid, d, true); const q = E.garden(gardenState(), d).plants.find(y => y.id === rid); closeSheet();
+            toast(q && q.grew ? `${rt.name} grew: ${q.stageName.toLowerCase()}` : `${rt.name} tended`); } };
+      });
+    };
+    draw();
+  }
+
   // the Today picture for a layout (B's stack is drawn beside its list on Today; on its own it's the glass alone)
   function picture(ui, r, d) {
+    if (ui === 'i') return minimalHero(r) + gardenPic();
     return (ui === 'e' ? receipt(r, d) : ui === 'h' ? minimalHero(r) : fitLine(r) + sums(r)) +
       (ui === 'a' ? runwayRows(r) : ui === 'c' ? sunArc(r, d) : ui === 'd' ? timeline(r, d) : ui === 'f' ? dayParts(r, d) : ui === 'g' ? packBox(r) : '');
   }
@@ -697,7 +745,7 @@
         const s = clone(); s.habits.push({ id: uid(), name, icon: ic, target, created: today() }); closeSheet(); commit(s, 'Habit added'); };
     });
   }
-  const UI_NAMES = { a: 'Runway', b: 'Day stack', c: 'Sun arc', d: 'Timeline', e: 'Receipt', f: 'Day parts', g: 'Packing box', h: 'Minimal' };
+  const UI_NAMES = { a: 'Runway', b: 'Day stack', c: 'Sun arc', d: 'Timeline', e: 'Receipt', f: 'Day parts', g: 'Packing box', h: 'Minimal', i: 'Garden' };
   function settingsSheet() {
     const st = state.settings, busy = (st.busy && st.busy[1] && st.busy[1][0]) || null, looks = LG.themes();
     const LOOK = { daylight: ['Daylight', 'F3EFE7', '355070', 'EAAC8B'], oxblood: ['Oxblood', 'F6EEDC', '1B1714', '7A1E1E'], tide: ['Tide', 'EAF4F4', '13343B', '9ED8CF'],
@@ -714,7 +762,7 @@
       <h3>Look</h3><div class="looks">${chips(looks, st.skin || looks[0], 'look', lookChip)}</div>
       ${chips(['auto', 'light', 'dark'], st.theme || 'auto', 'th', v => ({ auto: 'Auto', light: 'Light', dark: 'Dark' }[v]))}
       ${(st.skin || looks[0]) === 'daylight' ? `<h3>Daylight paper</h3>${chips(['follow', 'dawn', 'day', 'dusk'], st.paperLock || 'follow', 'paper', v => v === 'follow' ? 'Follows my day' : v[0].toUpperCase() + v.slice(1))}` : ''}
-      <h3>Today picture</h3><p class="note">Eight ways to see the same day. Pick the one that reads best to you; getting around stays the same.</p>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], window.DP_UI, 'ui', v => UI_NAMES[v])}
+      <h3>Today picture</h3><p class="note">Nine ways to see the same day. Pick the one that reads best to you; getting around stays the same.</p>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'], window.DP_UI, 'ui', v => UI_NAMES[v])}
       <h3>Your data</h3><div class="chips"><button class="chip" data-x="backup">Save a backup</button><button class="chip" data-x="restore">Restore</button><button class="chip" data-x="csv">Tasks as CSV</button><button class="chip" data-x="demo">Example day</button><button class="chip" data-x="clear">Start over</button></div>
       <input id="file" type="file" accept="application/json" hidden>
       <div class="sticky"><button class="btn primary" data-sdone>Done</button></div>`, sh => {
@@ -841,6 +889,7 @@
     if (d.skip) { skipNow.push(d.skip); return render(); }
     if (d.task) return taskSheet(d.task, d.d);
     if (d.plan) return planSheet(d.plan);
+    if (d.plant) return plantSheet(d.plant);
     if (d.routine) return routineSheet(d.routine);
     if (d.editroutine) return editRoutineSheet(d.editroutine);
     if (d.rstep) return d.sid ? tickRoutine(d.rstep, d.sid, today()) : null;
@@ -891,6 +940,7 @@
     else if (sh === 'focus') { const r = dayNow(today()), p = r.parts.find(x => x.kind === 'task'); if (p) focusSheet(p.id); }
     else if (sh === 'setup') onboarding(qp.get('again') === '1');
     else if (sh === 'install') installSheet(qp.get('os'));
+    else if (sh === 'plant' && state.routines[0]) plantSheet(state.routines[0].id);
     else if (!state.settings.onboarded) onboarding(false);
     LG.registerSW();
   })();

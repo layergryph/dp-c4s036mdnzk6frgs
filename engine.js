@@ -284,11 +284,61 @@
     return n;
   }
 
+  // ---------- the garden (build 13): what the work has added up to. Read-only: it never changes the day sum.
+  // A routine is one plant. Points = full days tended + half a point per hour given (so a 5-minute habit kept daily
+  // still grows well). Minutes use the routine's steps as they are today. A missed or skipped day adds nothing and
+  // takes nothing away: points can only go up. Stages are fixed thresholds, so growth is the same for everyone.
+  const STAGES = [[0, 'Seed'], [1, 'Sprout'], [3, 'Seedling'], [7, 'Young plant'], [14, 'In bud'], [21, 'In bloom'], [40, 'Full grown'],
+    [70, 'Clump'], [120, 'Flower bed'], [200, 'Thicket'], [365, 'Old growth'], [550, 'Heirloom'], [800, 'Landmark']];
+  const PLOTS = [[0, 'Bare plot'], [10, 'Bed'], [60, 'Garden'], [200, 'Grounds'], [500, 'Old garden'], [1200, 'Estate'], [2500, 'Park']];
+  const stageOf = (pts, table) => { let i = 0; for (let k = 0; k < table.length; k++) if (pts >= table[k][0]) i = k; return i; };
+  function plantStats(st, r, upTo) {
+    const mins = {}; for (const x of r.steps || []) mins[x.id] = x.min || 0;
+    const ids = (r.steps || []).map(x => x.id), pre = r.id + '|';
+    let days = 0, minutes = 0, last7 = 0; const from7 = addDays(upTo, -6);
+    for (const k in st.routineTicks || {}) {
+      if (k.slice(0, pre.length) !== pre) continue;
+      const d = k.slice(pre.length); if (d > upTo) continue;
+      const tk = st.routineTicks[k] || []; if (!tk.length) continue;
+      const full = ids.length > 0 && ids.every(id => tk.includes(id));
+      minutes += tk.reduce((a, id) => a + (mins[id] || 0), 0);
+      if (full) { days++; if (d >= from7) last7++; }
+    }
+    return { days, minutes, last7, points: days + minutes / 120 };
+  }
+  function garden(st, d) {
+    const yesterday = addDays(d, -1);
+    const plants = (st.routines || []).map((r, i) => {
+      const a = plantStats(st, r, d), b = plantStats(st, r, yesterday), stage = stageOf(a.points, STAGES), next = STAGES[stage + 1] || null;
+      const tk = (st.routineTicks && st.routineTicks[r.id + '|' + d]) || [];
+      return { id: r.id, name: r.name, icon: r.icon || '', species: i % 5, days: a.days, minutes: a.minutes, last7: a.last7, points: a.points,
+        stage, stageName: STAGES[stage][1], grew: stage > stageOf(b.points, STAGES), tendedToday: (r.steps || []).length > 0 && r.steps.every(x => tk.includes(x.id)),
+        height: 1 - Math.exp(-a.points / 18), stems: stage < 7 ? 1 : Math.min(7, stage - 5 + Math.floor(Math.max(0, a.points - 365) / 100)),
+        next: next ? { name: next[1], points: next[0], toGo: Math.max(1, Math.ceil(next[0] - a.points)) } : null };
+    });
+    const flowers = (st.habits || []).map(h => { const n = (st.habitTicks || []).filter(x => x.habit === h.id && x.date <= d).length;
+      return { id: h.id, name: h.name, days: n, blooms: n ? Math.min(9, 1 + Math.floor(n / 4)) : 0 }; });
+    const trees = (st.tasks || []).filter(t => (t.steps || []).length >= 2).map(t => { const done = t.status === 'done' ? t.steps.length : t.steps.filter(x => x.done).length;
+      return { id: t.id, title: t.title, steps: t.steps.length, done, finished: t.status === 'done' }; });
+    const grass = (st.tasks || []).filter(t => t.status === 'done').length;
+    const points = plants.reduce((a, p) => a + p.points, 0) + flowers.reduce((a, f) => a + f.days, 0) / 2 + trees.reduce((a, t) => a + t.done, 0) + grass / 4;
+    const lv = stageOf(points, PLOTS), nx = PLOTS[lv + 1] || null;
+    // visitors come only for something true, and the line says what it was
+    const visitors = [];
+    const steady = plants.filter(p => p.last7 >= 6).sort((a, b) => b.last7 - a.last7)[0];
+    if (steady) visitors.push({ kind: 'bird', why: `${steady.name} was tended ${steady.last7} of the last 7 days.` });
+    const s = settingsOf(st), ws = weekStartOf(d, s.weekStart);
+    if (flowers.length && (st.habits || []).every(h => habitWeek(st, h, ws).hit)) visitors.push({ kind: 'bee', why: 'Every habit has hit its days this week.' });
+    if (trees.some(t => t.finished)) visitors.push({ kind: 'butterfly', why: 'A project with steps was finished.' });
+    return { plants, flowers, trees, grass, points, level: lv, plotName: PLOTS[lv][1], nextPlot: nx ? { name: nx[1], toGo: Math.max(1, Math.ceil(nx[0] - points)) } : null,
+      days: plants.reduce((a, p) => a + p.days, 0), minutes: plants.reduce((a, p) => a + p.minutes, 0), visitors };
+  }
+
   // ---------- small helpers the app uses
   const fmt = m => { m = Math.round(Math.abs(m)); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? h + 'h ' + r + 'm' : h + 'h') : r + 'm'; };
   const clock = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), r = m % 60; return ((h + 11) % 12 + 1) + ':' + String(r).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
 
   const E = { DEFAULTS, DEFAULT_GUESS, CHIP, addDays, dow, plannerNow, occurs, itemsOn, myTiming, realistic, spent, chipActual,
-    merge, busyOn, day, clashes, fitCandidates, runway, catchUp, nowCard, habitWeek, habitStreak, weekStartOf, fmt, clock, median };
+    merge, busyOn, day, clashes, fitCandidates, runway, catchUp, nowCard, habitWeek, habitStreak, weekStartOf, fmt, clock, median, garden, GARDEN_STAGES: STAGES, GARDEN_PLOTS: PLOTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.DPEngine = E;
 })(this);
