@@ -395,3 +395,15 @@ nav button.tab.on .gi .gs{opacity:.35}
 :root body .obchips{gap:2px 12px}
 :root body .field input,:root body .field select{border-radius:2px;background:transparent;border-color:var(--sub)}
 :root body .fitline .mif{border-radius:2px}
+
+/* ---------- build 8: past-routine question + quiet clash lines (research 2026-12-06) ---------- */
+.ask .askrow{display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.ask .askrow + .askrow{border-top:1px solid var(--line);padding-top:8px}
+.ask .askrow span{color:var(--ink);font-size:14px}
+.ask .askrow span b{font-weight:800}
+.clashes{margin:4px 0 12px}
+.clash{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+.clash:last-child{border-bottom:1px solid var(--line)}
+.clash span{flex:1 1 220px}
+.clash .clb{display:flex;gap:16px}
+.clash .lnk{font-size:13.5px}

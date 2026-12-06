@@ -14,6 +14,11 @@
  *               (Light day: must-dos + routines only)
  *   Fit       = Usable - Planned
  *   My timing = median of capped (0.25..4) actual/guess over the last 30, to 0.1, kept 0.5..3; needs 5
+ * Build 8 (2026-12-06, research-backed, see _review/Inbox flow and 15 people):
+ *   Appointment busy = start - travel .. end + back (travel there and back)
+ *   A routine counts 0 when skipped for that date, or (only when "now" is known) once its whole slot has passed
+ *   (start + all its steps' minutes <= now) and it wasn't fully ticked: it waits for "Done / Skipped" instead.
+ *   clashes(): routines and timed tasks whose slot (start .. start + counted minutes) overlaps busy hours or an appointment.
  */
 (function (root) {
   'use strict';
@@ -117,7 +122,7 @@
     const s = settingsOf(st), raw = [];
     for (const b of (s.busy && s.busy[dow(d)]) || []) raw.push({ from: b[0], to: b[1], kind: 'busy' });
     for (const a of st.appts || []) if (a.date === d)
-      raw.push({ from: a.start - (a.travel || 0), to: a.end, kind: 'appt', id: a.id, leaveBy: a.start - (a.travel || 0) });
+      raw.push({ from: a.start - (a.travel || 0), to: a.end + (a.back || 0), kind: 'appt', id: a.id, leaveBy: a.start - (a.travel || 0) });
     return raw;
   }
 
@@ -153,7 +158,11 @@
       if (!(r.days || [0, 1, 2, 3, 4, 5, 6]).includes(dow(d))) continue;
       const ticked = (st.routineTicks && st.routineTicks[r.id + '|' + d]) || [];
       const left = (r.steps || []).filter(x => !ticked.includes(x.id)).reduce((a, x) => a + (x.min || 0), 0);
-      parts.push({ kind: 'routine', id: r.id, title: r.name, minutes: left, start: r.start == null ? null : r.start, stepsLeft: (r.steps || []).filter(x => !ticked.includes(x.id)).length });
+      const full = (r.steps || []).reduce((a, x) => a + (x.min || 0), 0);
+      const skipped = !!(st.routineSkip && st.routineSkip[r.id + '|' + d]);
+      const past = !skipped && left > 0 && opts.now != null && r.start != null && r.start + full <= opts.now;   // its time has gone: ask, don't count
+      parts.push({ kind: 'routine', id: r.id, title: r.name, minutes: skipped || past ? 0 : left, start: r.start == null ? null : r.start,
+        stepsLeft: (r.steps || []).filter(x => !ticked.includes(x.id)).length, full, skipped, ask: past });
     }
     parts.sort(orderCmp);
     const planned = parts.reduce((a, p) => a + p.minutes, 0);
@@ -166,6 +175,19 @@
     if (ka !== kb) return ka - kb;
     if (a.kind !== b.kind) return a.kind === 'routine' ? -1 : 1;
     return (a.order || 0) - (b.order || 0) || String(a.id).localeCompare(String(b.id));
+  }
+
+  // ---------- clashes: things with a set time that sit on top of busy hours or an appointment (one line each, first overlap)
+  function clashes(st, dayRes) {
+    const out = [], raw = dayRes.busyRaw.slice().sort((x, y) => x.from - y.from);
+    for (const p of dayRes.parts) {
+      if (p.start == null || !(p.minutes > 0)) continue;
+      const a = p.start, b = p.start + p.minutes;
+      if (b <= dayRes.windowStart) continue;
+      const hit = raw.find(x => x.from < b && x.to > a);
+      if (hit) out.push({ id: p.id, kind: p.kind, title: p.title, from: a, to: b, withKind: hit.kind, withId: hit.id || null, withFrom: hit.from, withTo: hit.to });
+    }
+    return out;
   }
 
   // ---------- Make it fit: movable tasks, biggest first (never appointments, must-dos or routines)
@@ -267,6 +289,6 @@
   const clock = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), r = m % 60; return ((h + 11) % 12 + 1) + ':' + String(r).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
 
   const E = { DEFAULTS, DEFAULT_GUESS, CHIP, addDays, dow, plannerNow, occurs, itemsOn, myTiming, realistic, spent, chipActual,
-    merge, busyOn, day, fitCandidates, runway, catchUp, nowCard, habitWeek, habitStreak, weekStartOf, fmt, clock, median };
+    merge, busyOn, day, clashes, fitCandidates, runway, catchUp, nowCard, habitWeek, habitStreak, weekStartOf, fmt, clock, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.DPEngine = E;
 })(this);

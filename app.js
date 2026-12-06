@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '7';
+  const APP_BUILD = '8';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
@@ -12,6 +12,11 @@
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const GUESSES = [5, 15, 30, 45, 60, 90, 120];
+  // build 8: a repeat button for tasks (the engine has always supported repeats)
+  const REPEATS = [['no', 'No'], ['day', 'Every day'], ['weekdays', 'Weekdays'], ['week', 'Weekly'], ['month', 'Monthly']];
+  const repeatKey = r => !r ? 'no' : r.every === 'day' ? 'day' : r.every === 'weekdays' ? 'weekdays' : r.every === 'days' && (r.days || []).length === 1 ? 'week' : r.every === 'month' ? 'month' : 'custom';
+  const repeatRule = (k, day) => k === 'day' ? { every: 'day' } : k === 'weekdays' ? { every: 'weekdays' } : k === 'week' ? { every: 'days', days: [E.dow(day)] } : k === 'month' ? { every: 'month', day: +day.slice(8, 10) } : null;
+  const repeatChips = (cur, extra) => `<div class="chips">${REPEATS.concat(cur === 'custom' ? [['custom', 'Custom']] : []).map(([v, l]) => `<button class="chip ${cur === v ? 'on' : ''}" data-rep="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>${extra || ''}`;
   const AREAS = ['Home', 'Work', 'Health', 'Errands', 'People', 'Me'];
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
@@ -36,7 +41,7 @@
   function upgrade(s) {
     s.settings = { dayStart: 450, dayEnd: 1350, busy: {}, room: 20, weekStart: 1, learn: true, theme: 'auto', ...(s.settings || {}) };
     for (const k of ['tasks', 'appts', 'routines', 'habits', 'habitTicks', 'log']) s[k] = s[k] || [];
-    s.routineTicks = s.routineTicks || {}; s.light = s.light || {};
+    s.routineTicks = s.routineTicks || {}; s.routineSkip = s.routineSkip || {}; s.light = s.light || {};
     return s;
   }
   const T = id => state.tasks.find(t => t.id === id);
@@ -95,6 +100,11 @@
     const s = clone(), k = rid + '|' + d, cur = s.routineTicks[k] || [];
     s.routineTicks[k] = cur.includes(sid) ? cur.filter(x => x !== sid) : cur.concat(sid);
     return commit(s, null);
+  }
+  function answerRoutine(rid, d, done) {   // build 8: a routine whose time has passed asks once
+    const s = clone(), k = rid + '|' + d, rt = s.routines.find(x => x.id === rid);
+    if (done) { s.routineTicks[k] = rt.steps.map(x => x.id); delete s.routineSkip[k]; } else s.routineSkip[k] = true;
+    return commit(s, done ? `${rt.name}: done` : `${rt.name}: skipped today`);
   }
   function tickHabit(hid, d) {
     const s = clone(), has = s.habitTicks.some(x => x.habit === hid && x.date === d);
@@ -204,7 +214,7 @@
   }
   const segCls = t => ({ past: 'past', free: 'free', busy: 'fixed', task: 'plan', routine: 'plan rt', room: 'room', spill: 'over' }[t] || 'free');
   const titleOf = (r, id) => { const p = r.parts.find(x => x.id === id); return p ? p.title + (p.kind === 'routine' ? ' routine' : '') : ''; };
-  const apptAt = (d, m) => state.appts.find(a => a.date === d && m >= a.start - (a.travel || 0) - 1 && m < a.end);
+  const apptAt = (d, m) => state.appts.find(a => a.date === d && m >= a.start - (a.travel || 0) - 1 && m < a.end + (a.back || 0));
   const fitLabel = r => r.fit >= 0 ? `Your plan fits, ${fmt(r.fit)} spare` : `Your plan is ${fmt(-r.fit)} over`;
   const HATCH = id => `<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hbg"/><rect width="3.5" height="7" class="hln"/></pattern></defs>`;
 
@@ -347,7 +357,21 @@
   }
   function apptRows(d) {
     const list = state.appts.filter(a => a.date === d).sort((a, b) => a.start - b.start);
-    return list.map(a => `<div class="row tap" data-appt="${a.id}"><span class="ico fixedico">${DPIcon('pin')}</span><div class="main"><div class="t">${esc(a.title)}</div><div class="s">${clock(a.start)}–${clock(a.end)}${a.travel ? ` · leave by ${clock(a.start - a.travel)}` : ''}</div></div></div>`).join('');
+    return list.map(a => `<div class="row tap" data-appt="${a.id}"><span class="ico fixedico">${DPIcon('pin')}</span><div class="main"><div class="t">${esc(a.title)}</div><div class="s">${clock(a.start)}–${clock(a.end)}${a.travel ? ` · leave by ${clock(a.start - a.travel)}` : ''}${a.back ? ` · home by ${clock(a.end + a.back)}` : ''}</div></div></div>`).join('');
+  }
+  function askCard(d, r) {   // routines whose time has gone and weren't ticked: they stop counting and ask once
+    if (d !== today()) return '';
+    const asks = r.parts.filter(p => p.kind === 'routine' && p.ask);
+    if (!asks.length) return '';
+    return `<div class="checkin ask">${asks.map(p => `<div class="askrow"><span><b>Did you do ${esc(p.title)}?</b> It's not counted in your time now.</span>
+      <div class="nbtns"><button class="btn slim" data-rans="${p.id}" data-ok="1">${CHECK} Done</button><button class="btn slim" data-rans="${p.id}" data-ok="0">Skipped</button></div></div>`).join('')}</div>`;
+  }
+  function clashLines(d, r) {   // a quiet line, never a pop-up (research: users ask to hide loud warnings)
+    const list = E.clashes(state, r);
+    if (!list.length) return '';
+    return `<div class="clashes">${list.map(c => { const w = c.withKind === 'appt' ? (A(c.withId) || {}).title || 'an appointment' : 'your busy hours';
+      return `<div class="clash"><span><b>${esc(c.title)}</b> at ${clock(c.from)} overlaps ${esc(w)}${c.withKind === 'appt' ? ` (${clock(c.withFrom)}–${clock(c.withTo)} with travel)` : ''}.</span>
+        <div class="clb">${c.kind === 'routine' ? `<button class="lnk" data-rskipd="${c.id}" data-d="${d}">Skip today</button><button class="lnk" data-editroutine="${c.id}">Move it</button>` : `<button class="lnk" data-task="${c.id}" data-d="${d}">Change time</button>`}</div></div>`; }).join('')}</div>`;
   }
   function catchCard() {
     const list = E.catchUp(state, today());
@@ -386,12 +410,12 @@
     </section>`;
     const list = `<h2>${ahead ? 'Planned' : 'Up next'}</h2><div class="card">${apptRows(d)}${parts.map(p => partRow(p, d)).join('') || '<p class="empty">Nothing planned. Add something, or enjoy the space.</p>'}</div>`;
     if (window.DP_UI === 'b') {
-      return head + (ahead ? '' : checkInCard() + catchCard()) + nowCardHtml(d, r) + hero.replace('</section>', '') +
+      return head + (ahead ? '' : checkInCard() + catchCard()) + askCard(d, r) + clashLines(d, r) + nowCardHtml(d, r) + hero.replace('</section>', '') +
         `<div class="stackwrap">${stack(r)}<div class="stacklist">${parts.map(p => `<div class="sl ${p.kind}"><i></i><span>${esc(p.title)}</span><b>${fmt(p.minutes)}</b></div>`).join('')}
         <div class="sl roomrow"><i></i><span>Breathing room</span><b>${fmt(r.free - r.usable)}</b></div></div></div></section>` + `<h2>${ahead ? 'Planned' : 'Up next'}</h2><div class="card">${apptRows(d)}${parts.map(p => partRow(p, d)).join('')}</div>` + (ahead ? '' : habitStrip(d));
     }
-    if (ui === 'h') return head + (ahead ? '' : checkInCard() + catchCard()) + hero + nowCardHtml(d, r) + list; // minimal: habits live on their own page
-    return head + (ahead ? '' : checkInCard() + catchCard()) + hero + nowCardHtml(d, r) + list + (ahead ? '' : habitStrip(d));
+    if (ui === 'h') return head + (ahead ? '' : checkInCard() + catchCard()) + hero + askCard(d, r) + clashLines(d, r) + nowCardHtml(d, r) + list; // minimal: habits live on their own page
+    return head + (ahead ? '' : checkInCard() + catchCard()) + hero + askCard(d, r) + clashLines(d, r) + nowCardHtml(d, r) + list + (ahead ? '' : habitStrip(d));
   }
   function screenInbox() {
     const items = state.tasks.filter(t => !t.day && t.status === 'open');
@@ -438,15 +462,17 @@
   // ---------- sheets ----------
   const chips = (list, cur, attr, label) => `<div class="chips">${list.map(v => `<button class="chip ${v === cur ? 'on' : ''}" data-${attr}="${v}">${label ? label(v) : v}</button>`).join('')}</div>`;
   function addSheet(kind) {
-    let k = kind || 'task', when = view.tab === 'today' ? (view.ahead ? 'tomorrow' : 'today') : 'inbox', guess = null, must = false, travel = 0;
+    let k = kind || 'task', when = view.tab === 'today' ? (view.ahead ? 'tomorrow' : 'today') : 'inbox', guess = null, must = false, travel = 0, both = false, rep = 'no';
     const draw = sh => {
       sh.querySelector('.addbody').innerHTML = k === 'task' ? `
         <div class="field"><label>When</label><div class="seg">${[['inbox', 'Inbox'], ['today', 'Today'], ['tomorrow', 'Tomorrow']].map(([v, l]) => `<button class="${when === v ? 'on' : ''}" data-when="${v}">${l}</button>`).join('')}</div></div>
         <div class="field"><label>How long, roughly? <span class="muted">(optional)</span></label>${chips(GUESSES, guess, 'g', fmt)}</div>
+        ${when === 'inbox' ? '' : `<div class="field"><label>Repeats</label>${repeatChips(rep)}</div>`}
         <button class="toggle ${must ? 'on' : ''}" data-must aria-pressed="${must}"><span class="sw"></span>Must-do today</button>`
         : `<div class="twocol"><div class="field"><label for="ast">Starts</label><input id="ast" type="time" value="10:00"></div><div class="field"><label for="aen">Ends</label><input id="aen" type="time" value="11:00"></div></div>
         <div class="field"><label for="adt">Day</label><input id="adt" type="date" value="${viewDate()}"></div>
-        <div class="field"><label>Travel time</label>${chips([0, 10, 20, 30, 45], travel, 'tr', v => v ? fmt(v) : 'None')}</div>`;
+        <div class="field"><label>Travel time</label>${chips([0, 10, 20, 30, 45], travel, 'tr', v => v ? fmt(v) : 'None')}</div>
+        ${travel ? `<button class="toggle ${both ? 'on' : ''}" data-both aria-pressed="${both}"><span class="sw"></span>Count the trip back too</button>` : ''}`;
     };
     openSheet(`<div class="sheethead"><h2>Add</h2><div class="seg kseg"><button class="on" data-k="task">Task</button><button data-k="appt">Appointment</button></div></div>
       <div class="field"><label for="att">What is it?</label><input id="att" placeholder="${k === 'task' ? 'e.g. Book the dentist' : 'e.g. Dentist'}" autocomplete="off"></div>
@@ -459,17 +485,19 @@
         if (d.g) { guess = guess === +d.g ? null : +d.g; return draw(sh); }
         if (d.must !== undefined) { must = !must; return draw(sh); }
         if (d.tr) { travel = +d.tr; return draw(sh); }
+        if (d.both !== undefined) { both = !both; return draw(sh); }
+        if (d.rep) { rep = d.rep; return draw(sh); }
         if (d.save === undefined) return;
         const title = sh.querySelector('#att').value.trim(); if (!title) { sh.querySelector('#att').focus(); return toast('Give it a name first'); }
         const s = clone();
         if (k === 'task') {
           const day = when === 'inbox' ? null : E.addDays(today(), when === 'tomorrow' ? 1 : 0);
-          s.tasks.push({ id: uid(), title, day, guess, must, status: 'open', moved: 0, order: Date.now() % 1e9, created: today() });
+          s.tasks.push({ id: uid(), title, day, guess, must, status: 'open', moved: 0, order: Date.now() % 1e9, created: today(), repeat: day ? repeatRule(rep, day) : null });
           closeSheet(); return commit(s, day ? `Planned for ${dateLabel(day).toLowerCase()}` : 'Caught in your Inbox');
         }
         const st = parseHM(sh.querySelector('#ast').value), en = parseHM(sh.querySelector('#aen').value), dt = sh.querySelector('#adt').value;
         if (st == null || en == null || en <= st) return toast('The end needs to be after the start');
-        s.appts.push({ id: uid(), title, date: dt, start: st, end: en, travel });
+        s.appts.push({ id: uid(), title, date: dt, start: st, end: en, travel, back: travel && both ? travel : 0 });
         closeSheet(); commit(s, 'Appointment added');
       };
       setTimeout(() => { const i = sh.querySelector('#att'); if (i && !qp.get('sheet')) i.focus(); }, 60);
@@ -507,11 +535,13 @@
       <div class="field"><label for="tt">Name</label><input id="tt" value="${esc(t.title)}"></div>
       <div class="field"><label>How long, roughly?</label>${chips(GUESSES, t.guess, 'g', fmt)}</div>
       <div class="field"><label for="tst">At a set time? <span class="muted">(optional)</span></label><input id="tst" type="time" value="${t.start != null ? hm(t.start) : ''}"></div>
-      <div class="field"><label for="tsteps">Smaller steps <span class="muted">(one per line)</span></label><textarea id="tsteps" rows="3">${esc((t.steps || []).map(x => x.t).join('\n'))}</textarea></div>
+      <div class="field"><label>Repeats</label>${repeatChips(repeatKey(t.repeat))}</div>
+      <div class="field"><label for="tsteps">Smaller steps <span class="muted">(one per line, also works as a shopping list)</span></label><textarea id="tsteps" rows="3">${esc((t.steps || []).map(x => x.t).join('\n'))}</textarea></div>
       <div class="field"><label>Move it</label><div class="chips"><button class="chip" data-mv="tomorrow">Tomorrow</button><button class="chip" data-mv="inbox">Inbox</button><button class="chip" data-mv="gone">Let it go</button></div></div>
       <div class="sticky ${state.settings.focus === false ? '' : 'twobtn'}">${state.settings.focus === false ? '' : `<button class="btn" data-focus="${t.id}">${PLAY} Start timer</button>`}<button class="btn primary" data-save>Save</button></div>`, sh => {
-      let guess = t.guess;
+      let guess = t.guess, rk = repeatKey(t.repeat);
       sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+        if (d.rep) { rk = d.rep; sh.querySelectorAll('[data-rep]').forEach(x => { const on = x.dataset.rep === rk; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
         if (d.g) { guess = guess === +d.g ? null : +d.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', +x.dataset.g === guess)); return; }
         if (d.focus) { closeSheet(); return focusSheet(d.focus); }
         if (d.mv) { closeSheet(); const to = d.mv === 'tomorrow' ? E.addDays(date, 1) : d.mv === 'inbox' ? null : 'gone';
@@ -519,6 +549,10 @@
         if (d.save === undefined) return;
         const s = clone(), x = s.tasks.find(y => y.id === id);
         x.title = sh.querySelector('#tt').value.trim() || x.title; x.guess = guess; x.start = parseHM(sh.querySelector('#tst').value);
+        if (rk !== repeatKey(t.repeat) && rk !== 'custom') {
+          if (rk === 'no') Object.assign(x, { repeat: null, day: date, status: 'open' });     // stops repeating; this day's copy stays
+          else { if (!t.repeat) x.day = date; x.repeat = repeatRule(rk, date); }
+        }
         x.steps = sh.querySelector('#tsteps').value.split('\n').map(v => v.trim()).filter(Boolean).map((v, i) => ({ id: 's' + i, t: v, done: !!((t.steps || [])[i] && t.steps[i].t === v && t.steps[i].done) }));
         closeSheet(); commit(s, 'Saved');
       };
@@ -603,8 +637,9 @@
     const rt = R(rid), d = today();
     const draw = sh => { const tk = state.routineTicks[rid + '|' + d] || [];
       sh.querySelector('.rsteps').innerHTML = rt.steps.map(x => `<button class="step ${tk.includes(x.id) ? 'on' : ''}" data-rstep="${rid}" data-sid="${x.id}" aria-pressed="${tk.includes(x.id)}"><span class="tick sm">${CHECK}</span><span class="st">${esc(x.t)}</span><span class="sm">${x.min}m</span></button>`).join(''); };
-    openSheet(`<div class="sheethead"><h2>${DPIcon(rt.icon || '')} ${esc(rt.name)}</h2></div><div class="rsteps"></div><div class="sticky"><button class="btn primary" data-rclose>Done</button></div>`, sh => {
+    openSheet(`<div class="sheethead"><h2>${DPIcon(rt.icon || '')} ${esc(rt.name)}</h2></div><div class="rsteps"></div><div class="sticky twobtn"><button class="btn" data-rskip>Skip today</button><button class="btn primary" data-rclose>Done</button></div>`, sh => {
       draw(sh); sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rclose !== undefined) return closeSheet();
+        if (b.dataset.rskip !== undefined) { closeSheet(); return answerRoutine(rid, d, false); }
         if (b.dataset.rstep) { await tickRoutine(b.dataset.rstep, b.dataset.sid, d); draw(sh); } };
     });
   }
@@ -786,7 +821,9 @@
     if (d.editroutine) return editRoutineSheet(d.editroutine);
     if (d.rstep) return d.sid ? tickRoutine(d.rstep, d.sid, today()) : null;
     if (d.habit) return tickHabit(d.habit, d.d);
-    if (d.appt) { const a = A(d.appt); return openSheet(`<div class="sheethead"><h2>${esc(a.title)}</h2><p class="note">${dateLabel(a.date)} · ${clock(a.start)}–${clock(a.end)}${a.travel ? ` · leave by ${clock(a.start - a.travel)}` : ''}</p></div>
+    if (d.rans) return answerRoutine(d.rans, today(), d.ok === '1');
+    if (d.rskipd) { const s = clone(); s.routineSkip[d.rskipd + '|' + d.d] = true; return commit(s, 'Skipped for that day'); }
+    if (d.appt) { const a = A(d.appt); return openSheet(`<div class="sheethead"><h2>${esc(a.title)}</h2><p class="note">${dateLabel(a.date)} · ${clock(a.start)}–${clock(a.end)}${a.travel ? ` · leave by ${clock(a.start - a.travel)}` : ''}${a.back ? ` · home by ${clock(a.end + a.back)}` : ''}</p></div>
       <div class="sticky twobtn"><button class="btn danger" data-adel>Delete</button><button class="btn primary" data-acal>Add to calendar</button></div>`, sh => { sh.onclick = e2 => { const x = e2.target.closest('button'); if (!x) return; closeSheet();
         if (x.dataset.acal !== undefined) return calendarFile(a.id); const s = clone(); s.appts = s.appts.filter(y => y.id !== a.id); commit(s, 'Appointment deleted'); }; }); }
     if (d.cal) return calendarFile(d.cal);
