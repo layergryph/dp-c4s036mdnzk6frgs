@@ -1,0 +1,17 @@
+/* Look "Oxblood": cream paper, black print, an oxblood accent (owner 2026-12-06: "add that color palette cream paper, oxblood").
+ * The same look family as the Budget Planner's Oxblood (cream F6EEDC, ink 1B1714, oxblood 7A1E1E, slate 2F4A5E), so the two apps
+ * feel like a set. Runway: blush-clay planned, ink busy, brick "won't fit", slate done. Checked with tools/pal.py (2026-12-06). */
+:root{
+  --bg1:#F6EEDC; --bg2:#EFE4CC; --dot:#E6D9BD; --card:#FCF7EC; --line:#D8CBB0; --ink:#1B1714; --sub:#4E4640; --mute:#4E4640; --accent:#7A1E1E; --accent-ink:#FCF7EC; --accent-text:#7A1E1E; --sav:#7A1E1E; --heat:#A33A35; --gold:#2F4A5E; --soft:#EFE4CC; --good:#2F4A5E; --good-bg:#EFE4CC; --warn:#1B1714; --warn-bg:#F0D9CC; --bad:#1B1714; --bad-bg:#F0D9CC; --glow1:#E0BCA8; --glow2:#EFE4CC; --glow3:#EFE4CC; --on-spill:#FCF7EC; --on-plan:var(--ink); --plan:#E0BCA8; --plan2:#EBD3C3; --fixed:#1B1714; --free:#EFE4CC; --spill:#A33A35; --done:#2F4A5E; --done-ink:#FFFFFF; --done-text:#2F4A5E; --must-bg:#F0D9CC; --offset:#7A1E1E; --shadow:3px 3px 0 #7A1E1E; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#141110; --bg2:#1B1715; --dot:#221D1A; --card:#1D1917; --line:#3A322D; --ink:#F2E8D5; --sub:#BDB2A2; --mute:#BDB2A2; --accent:#E08A80; --accent-ink:#141110; --accent-text:#E08A80; --sav:#F2E8D5; --heat:#E08A80; --gold:#8FB3CF; --soft:#241F1C; --good:#8FB3CF; --good-bg:#241F1C; --warn:#F2E8D5; --warn-bg:#4A2A25; --bad:#F2E8D5; --bad-bg:#4A2A25; --glow1:#7A3A33; --glow2:#241F1C; --glow3:#241F1C; --on-spill:var(--bg1); --on-plan:var(--ink); --plan:#7A3A33; --plan2:#5E2F2A; --fixed:#F2E8D5; --free:#241F1C; --spill:#E08A80; --done:#8FB3CF; --done-ink:#141110; --done-text:#8FB3CF; --must-bg:#4A2A25; --offset:#A33A35; --shadow:3px 3px 0 #A33A35; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches (the Quiet line kit in app.css flattens most of these): ink outlines, one flat offset */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}

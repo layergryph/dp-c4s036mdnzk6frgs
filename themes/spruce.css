@@ -1,0 +1,16 @@
+/* Look "Spruce": a forest notebook, sage planned, slate busy, amber "won't fit", blue done. From Coolors "Earthy Green";
+ * _research/Daily planner palettes 2026-12-03.md. Light "won't fit" lifted to DDA66B (2026-12-06) so its label passes 4.5:1. */
+:root{
+  --bg1:#EDF0EB; --bg2:#E3E8E2; --dot:#E3E8E2; --card:#FFFFFF; --line:#D6DDD5; --ink:#2F3E46; --sub:#56656B; --mute:#56656B; --accent:#46695F; --accent-ink:#FFFFFF; --accent-text:#46695F; --sav:#46695F; --heat:#DDA66B; --gold:#4E6FA8; --soft:#F2F5F1; --good:#4E6FA8; --good-bg:#F2F5F1; --warn:#2F3E46; --warn-bg:#F6E3CF; --bad:#2F3E46; --bad-bg:#F6E3CF; --glow1:#A9C4AF; --glow2:#F2F5F1; --glow3:#F2F5F1; --on-spill:var(--ink); --on-plan:var(--ink); --plan:#A9C4AF; --plan2:#C6D7C9; --fixed:#2F3E46; --free:#E3E8E2; --spill:#DDA66B; --done:#4E6FA8; --done-ink:#FFFFFF; --done-text:#4E6FA8; --must-bg:#F6E3CF; --offset:#C9D3CB; --shadow:3px 3px 0 #C9D3CB; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#141B1D; --bg2:#192224; --dot:#192224; --card:#1E2729; --line:#33403F; --ink:#E8EEEA; --sub:#A5B4B0; --mute:#A5B4B0; --accent:#9CC3B4; --accent-ink:#141B1D; --accent-text:#9CC3B4; --sav:#D2DDD8; --heat:#E2AE74; --gold:#8FB1E8; --soft:#222D2F; --good:#8FB1E8; --good-bg:#222D2F; --warn:#E8EEEA; --warn-bg:#4A3A28; --bad:#E8EEEA; --bad-bg:#4A3A28; --glow1:#4A6B5C; --glow2:#222D2F; --glow3:#222D2F; --on-spill:var(--bg1); --on-plan:var(--ink); --plan:#4A6B5C; --plan2:#3B5649; --fixed:#D2DDD8; --free:#222D2F; --spill:#E2AE74; --done:#8FB1E8; --done-ink:#141B1D; --done-text:#8FB1E8; --must-bg:#4A3A28; --offset:#0A0F10; --shadow:3px 3px 0 #0A0F10; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches (the Quiet line kit in app.css flattens most of these): ink outlines, one flat offset */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}

@@ -3,9 +3,9 @@
 // index.html can't pair with a newer script). Offline: serve the saved copy.
 // Every LayerGryph app shares one origin (layergryph.github.io), so caches are named per app AND per site folder, and an
 // update only deletes this app's own older caches (never another app's: that would break the other app offline).
-const NAME = 'daily-planner-v8', PREFIX = 'lg|' + self.registration.scope + '|', CACHE = PREFIX + NAME;
+const NAME = 'daily-planner-v9', PREFIX = 'lg|' + self.registration.scope + '|', CACHE = PREFIX + NAME;
 const LEGACY = NAME.replace(/-v[^-]+$/, '-v');   // caches from before 2026-11-29 were just "<id>-v<build>"
-const FILES = ["./","index.html","app.css","icons.js","engine.js","store.js","starter-data.js","app.js","manifest.webmanifest","logo-160.png","logo-400.png","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","fonts/atkinson-next-latin.woff2","fonts/fraunces-latin.woff2","fonts/OFL-atkinson-next.txt","fonts/OFL-fraunces.txt","lib/desktop.ini","lib/lg-base.css","lib/lg-shell.js","lib/lg-store.js","themes/daylight.css","themes/tide.css","themes/oat.css"];
+const FILES = ["./","index.html","app.css","icons.js","engine.js","store.js","starter-data.js","app.js","manifest.webmanifest","logo-160.png","logo-400.png","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","fonts/atkinson-next-latin.woff2","fonts/fraunces-latin.woff2","fonts/OFL-atkinson-next.txt","fonts/OFL-fraunces.txt","lib/desktop.ini","lib/lg-base.css","lib/lg-shell.js","lib/lg-store.js","themes/daylight.css","themes/oxblood.css","themes/tide.css","themes/oat.css","themes/pencil.css","themes/spruce.css","themes/sunny.css"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && (k.startsWith(PREFIX) || k.startsWith(LEGACY))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

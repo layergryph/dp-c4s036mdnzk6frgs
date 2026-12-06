@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '8';
+  const APP_BUILD = '9';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
@@ -678,7 +678,9 @@
   const UI_NAMES = { a: 'Runway', b: 'Day stack', c: 'Sun arc', d: 'Timeline', e: 'Receipt', f: 'Day parts', g: 'Packing box', h: 'Minimal' };
   function settingsSheet() {
     const st = state.settings, busy = (st.busy && st.busy[1] && st.busy[1][0]) || null, looks = LG.themes();
-    const LOOK = { daylight: 'Daylight', tide: 'Tide', oat: 'Oat' };
+    const LOOK = { daylight: ['Daylight', 'F3EFE7', '355070', 'EAAC8B'], oxblood: ['Oxblood', 'F6EEDC', '1B1714', '7A1E1E'], tide: ['Tide', 'EAF4F4', '13343B', '9ED8CF'],
+      oat: ['Oat', 'F2EEE8', '463F3A', 'D5C4B7'], pencil: ['Pencil', 'F0EEE9', '2D3142', 'EF8354'], spruce: ['Spruce', 'EDF0EB', '2F3E46', 'A9C4AF'], sunny: ['Sunny', 'FAF5EA', '264653', 'E9C46A'] };
+    const lookChip = v => { const l = LOOK[v]; return l ? `<span class="lsw" aria-hidden="true">${l.slice(1).map(c => `<i style="background:#${c}"></i>`).join('')}</span>${l[0]}` : v; };
     const su = st.setup, card = su && window.DP_CARDS.find(c => c.id === su.card);
     openSheet(`<div class="sheethead"><h2>Settings</h2></div>
       <h3>My setup</h3><div class="mysetup"><span class="ico">${DPIcon(card ? card.icon : 'dot')}</span><div class="main"><div class="t">${card ? esc(card.name) : st.demo ? 'Example day' : 'My own setup'}</div><div class="s">Choosing again adds that card's routines and habits. It never deletes yours.</div></div><button class="chip" data-x="again">Choose again</button></div>
@@ -687,10 +689,10 @@
       <h3>Breathing room</h3><p class="note">Time kept free for getting from one thing to the next.</p>${chips([10, 20, 30], st.room, 'room', v => v + '%')}
       <button class="toggle ${st.learn ? 'on' : ''}" data-learn aria-pressed="${!!st.learn}"><span class="sw"></span>Learn my timing</button>
       <button class="toggle ${st.focus !== false ? 'on' : ''}" data-focusmod aria-pressed="${st.focus !== false}"><span class="sw"></span>Focus timer</button>
-      <h3>Look</h3>${chips(looks, st.skin || looks[0], 'look', v => LOOK[v] || v)}
+      <h3>Look</h3><div class="looks">${chips(looks, st.skin || looks[0], 'look', lookChip)}</div>
       ${chips(['auto', 'light', 'dark'], st.theme || 'auto', 'th', v => ({ auto: 'Auto', light: 'Light', dark: 'Dark' }[v]))}
       ${(st.skin || looks[0]) === 'daylight' ? `<h3>Daylight paper</h3>${chips(['follow', 'dawn', 'day', 'dusk'], st.paperLock || 'follow', 'paper', v => v === 'follow' ? 'Follows my day' : v[0].toUpperCase() + v.slice(1))}` : ''}
-      <h3>Today picture</h3><p class="note">How Today shows your time. Getting around stays the same.</p>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], window.DP_UI, 'ui', v => UI_NAMES[v])}
+      <h3>Today picture</h3><p class="note">Eight ways to see the same day. Pick the one that reads best to you; getting around stays the same.</p>${chips(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], window.DP_UI, 'ui', v => UI_NAMES[v])}
       <h3>Your data</h3><div class="chips"><button class="chip" data-x="backup">Save a backup</button><button class="chip" data-x="restore">Restore</button><button class="chip" data-x="csv">Tasks as CSV</button><button class="chip" data-x="demo">Example day</button><button class="chip" data-x="clear">Start over</button></div>
       <input id="file" type="file" accept="application/json" hidden>
       <div class="sticky"><button class="btn primary" data-sdone>Done</button></div>`, sh => {

@@ -1,0 +1,17 @@
+/* Look "Pencil": graphite on Cloud Dancer paper, one orange for "won't fit". From Coolors "Minimalist Elegance"
+ * (2D3142 BFC0C0 FFFFFF EF8354 4F5D75, 8.9K saves) + Pantone 2026 Cloud Dancer F0EEE9; _research/Daily planner palettes 2026-12-03.md.
+ * Dark "done" moved to sky 7DB9E8 (2026-12-06) so it stays apart from the orange for red-blind eyes (tools/pal.py). */
+:root{
+  --bg1:#F0EEE9; --bg2:#E6E3DC; --dot:#E6E3DC; --card:#FFFFFF; --line:#DCD9D2; --ink:#2D3142; --sub:#5A6075; --mute:#5A6075; --accent:#4F5D75; --accent-ink:#FFFFFF; --accent-text:#4F5D75; --sav:#4F5D75; --heat:#EF8354; --gold:#2F7A5A; --soft:#F5F3EF; --good:#2F7A5A; --good-bg:#F5F3EF; --warn:#2D3142; --warn-bg:#FBE0D3; --bad:#2D3142; --bad-bg:#FBE0D3; --glow1:#D3D5DB; --glow2:#F5F3EF; --glow3:#F5F3EF; --on-spill:var(--ink); --on-plan:var(--ink); --plan:#D3D5DB; --plan2:#E3E4E8; --fixed:#2D3142; --free:#E6E3DC; --spill:#EF8354; --done:#2F7A5A; --done-ink:#FFFFFF; --done-text:#2F7A5A; --must-bg:#FBE0D3; --offset:#BFC0C0; --shadow:3px 3px 0 #BFC0C0; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#15171F; --bg2:#1B1E28; --dot:#1B1E28; --card:#20232E; --line:#343846; --ink:#ECEBE6; --sub:#A6AAB8; --mute:#A6AAB8; --accent:#B9C0D0; --accent-ink:#15171F; --accent-text:#B9C0D0; --sav:#E6E5E0; --heat:#F39A72; --gold:#7DB9E8; --soft:#262A36; --good:#7DB9E8; --good-bg:#262A36; --warn:#ECEBE6; --warn-bg:#4A3329; --bad:#ECEBE6; --bad-bg:#4A3329; --glow1:#4A4F60; --glow2:#262A36; --glow3:#262A36; --on-spill:var(--bg1); --on-plan:var(--ink); --plan:#4A4F60; --plan2:#3A3E4D; --fixed:#E6E5E0; --free:#262A36; --spill:#F39A72; --done:#7DB9E8; --done-ink:#15171F; --done-text:#7DB9E8; --must-bg:#4A3329; --offset:#0B0C10; --shadow:3px 3px 0 #0B0C10; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches (the Quiet line kit in app.css flattens most of these): ink outlines, one flat offset */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}

@@ -407,3 +407,11 @@ nav button.tab.on .gi .gs{opacity:.35}
 .clash span{flex:1 1 220px}
 .clash .clb{display:flex;gap:16px}
 .clash .lnk{font-size:13.5px}
+
+/* ---------- build 9: look picker with colour swatches (Oxblood, Pencil, Spruce added 2026-12-06) ---------- */
+.looks .chip{display:inline-flex;align-items:center;gap:8px}
+.lsw{display:inline-flex}
+.lsw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--ink);margin-right:-4px}
+.lsw i:last-child{margin-right:0}
+/* Oxblood: the main button and ＋ wear the oxblood ink, like the Budget Planner's Oxblood (owner 2026-12-06) */
+:root[data-skin="oxblood"] body .btn.primary,:root[data-skin="oxblood"] body .fab{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}

@@ -1,0 +1,18 @@
+/* Look "Sunny": a beach afternoon. Charcoal-teal ink, saffron planned, burnt-sienna "won't fit", sea-blue done, a sandy-orange offset.
+ * From Coolors "Sunny Beach Day" (264653 2A9D8F E9C46A F4A261 E76F51), the most-saved palette on coolors.co/palettes/trending
+ * (124.3K saves, read 2026-12-06). Adjusted with tools/pal.py so every label passes 4.5:1 and the runway states stay apart for
+ * colour-blind eyes: "won't fit" deepened to C4513A, "done" moved off teal (too close to our gift-tracker patina) to 3F5BA9. */
+:root{
+  --bg1:#FAF5EA; --bg2:#F1E9D8; --dot:#F1E9D8; --card:#FFFFFF; --line:#E4DAC6; --ink:#264653; --sub:#4E6670; --mute:#4E6670; --accent:#264653; --accent-ink:#FFFFFF; --accent-text:#264653; --sav:#264653; --heat:#C4513A; --gold:#3F5BA9; --soft:#F6EFE1; --good:#3F5BA9; --good-bg:#F6EFE1; --warn:#264653; --warn-bg:#F8DED3; --bad:#264653; --bad-bg:#F8DED3; --glow1:#E9C46A; --glow2:#F6EFE1; --glow3:#F6EFE1; --on-spill:#FFFFFF; --on-plan:var(--ink); --plan:#E9C46A; --plan2:#F2DA9E; --fixed:#264653; --free:#F1E9D8; --spill:#C4513A; --done:#3F5BA9; --done-ink:#FFFFFF; --done-text:#3F5BA9; --must-bg:#F8DED3; --offset:#F4A261; --shadow:3px 3px 0 #F4A261; --shadow-lg:0 18px 50px rgba(20,20,30,.16);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg1:#0F1E24; --bg2:#13252C; --dot:#13252C; --card:#16282F; --line:#2C434B; --ink:#F2EEE3; --sub:#B3C0C2; --mute:#B3C0C2; --accent:#E9C46A; --accent-ink:#0F1E24; --accent-text:#E9C46A; --sav:#DDE7E8; --heat:#F08A6E; --gold:#86BCE3; --soft:#1C3038; --good:#86BCE3; --good-bg:#1C3038; --warn:#F2EEE3; --warn-bg:#4A2C24; --bad:#F2EEE3; --bad-bg:#4A2C24; --glow1:#6B5A26; --glow2:#1C3038; --glow3:#1C3038; --on-spill:var(--bg1); --on-plan:var(--ink); --plan:#6B5A26; --plan2:#574A20; --fixed:#DDE7E8; --free:#1C3038; --spill:#F08A6E; --done:#86BCE3; --done-ink:#0F1E24; --done-text:#86BCE3; --must-bg:#4A2C24; --offset:#081216; --shadow:3px 3px 0 #081216; --shadow-lg:0 18px 50px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); color-scheme:dark;
+}
+/* the look's own touches (the Quiet line kit in app.css flattens most of these) */
+.card{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--offset)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fab{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink)}
+nav button.tab{color:var(--sub)} nav button.tab.on{color:var(--ink)}
