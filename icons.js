@@ -15,6 +15,7 @@
     light: ['<rect x="5" y="9" width="5" height="6"/>', '<rect x="3" y="7" width="16" height="10"/><path d="M21 10.5v3"/>'],
     settings: ['<rect x="14.5" y="6.5" width="4" height="4"/><rect x="8.5" y="16.5" width="4" height="4"/>', '<path d="M3.5 7H13M17 7h3.5M3.5 17H7M11 17h9.5"/><rect x="13" y="5" width="4" height="4"/><rect x="7" y="15" width="4" height="4"/>'],
     calendar: ['<rect x="14.5" y="14.5" width="4" height="4"/>', '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/>'],
+    phone: ['<rect x="8.5" y="4.5" width="10" height="18"/>', '<rect x="7" y="3" width="10" height="18"/><path d="M10.5 17.5h3"/>'],
     save: ['<rect x="5.5" y="16.5" width="16" height="5"/>', '<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 15v5h16v-5"/>'],
     walk: ['<ellipse cx="9.5" cy="8.5" rx="2.6" ry="3.8"/><ellipse cx="17.5" cy="12.5" rx="2.6" ry="3.8"/>', '<ellipse cx="8" cy="7" rx="2.6" ry="3.8"/><circle cx="8" cy="15" r="1.9"/><ellipse cx="16" cy="11" rx="2.6" ry="3.8"/><circle cx="16" cy="19" r="1.9"/>'],
     book: ['<rect x="4.5" y="6.5" width="18" height="14"/>', '<path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3zM21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/>'],

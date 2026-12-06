@@ -3,7 +3,7 @@
  * Draft 1: two Today structures (?ui=a runway rows, ?ui=b day stack) and three looks (Daylight, Tide, Oat). */
 (function () {
   'use strict';
-  const APP_BUILD = '11';
+  const APP_BUILD = '12';
   const SAMPLE_FULL = true;   // release builds switch this off: buyers start with the starter routines only
   const E = window.DPEngine, S = window.DPStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
@@ -438,6 +438,27 @@
       <h2>Routines <button class="lnk" data-act="newroutine">＋ New</button></h2>${routines || '<p class="empty">No routines yet.</p>'}
       <h2>Habits <button class="lnk" data-act="newhabit">＋ New</button></h2><p class="sub">Habits count days a week, so one missed day never breaks anything.</p><div class="card">${habits || '<p class="empty">No habits yet.</p>'}</div>`;
   }
+  // ---------- Add to Home Screen (build 12). Android/Chrome/Edge give us a real install prompt; iPhone has no such
+  // call, so we show Safari's three steps. Hidden once the app runs from the Home Screen. ----------
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+  window.addEventListener('appinstalled', () => { installEvt = null; closeSheet(); toast('Added to your Home Screen'); render(); });
+  function installed() { return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+  function installSheet(force) {
+    const ua = navigator.userAgent, ios = force ? force === 'ios' : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const iosOther = ios && /CriOS|FxiOS|EdgiOS/.test(ua), can = !!installEvt && force !== 'ios' && force !== 'other';
+    const share = '<svg class="inl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M6 11H4.5v9.5h15V11H18"/></svg>';
+    const steps = ios ? [`Tap the Share button ${share} ${iosOther ? 'by the address bar' : 'at the bottom of Safari'}.`, 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The planner is now on your Home Screen.']
+      : ['Open the browser menu (the three dots).', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Tap <b>Add</b> or <b>Install</b>.'];
+    openSheet(`<div class="sheethead"><h2>Add to Home Screen</h2><p class="note">The planner opens full screen like any app and works offline. ${ios ? 'On iPhone it also helps stop Safari clearing your plans if it goes unopened for a while.' : 'Your plans stay on this phone.'}</p></div>
+      ${can ? '<button class="btn primary big" data-inst>Add to Home Screen</button><p class="note">Your phone will ask you to confirm.</p>'
+        : `<ol class="howto">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`}
+      <button class="btn" data-instx>${can ? 'Not now' : 'Got it'}</button>`, sh => {
+      sh.onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.instx !== undefined) return closeSheet();
+        if (b.dataset.inst !== undefined && installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch (err) {} closeSheet(); render(); } };
+    });
+  }
   function screenMore() {
     const tm = E.myTiming(state), areas = [...new Set(state.tasks.map(t => t.area).filter(Boolean))].map(a => ({ a, t: E.myTiming(state, a) })).filter(x => !x.t.learning);
     const timing = !state.settings.learn ? 'Switched off: your guesses are used as they are.'
@@ -448,6 +469,7 @@
       <div class="card">
         <button class="row tap" data-act="settings"><span class="ico">${DPIcon('settings')}</span><div class="main"><div class="t">Settings</div><div class="s">My setup, your day, Today picture, look</div></div><span class="chev">›</span></button>
         <button class="row tap" data-act="calday"><span class="ico">${DPIcon('calendar')}</span><div class="main"><div class="t">Add today to my calendar</div><div class="s">Appointments and timed tasks, with alerts</div></div><span class="chev">›</span></button>
+        ${installed() ? '' : `<button class="row tap" data-act="install"><span class="ico">${DPIcon('phone')}</span><div class="main"><div class="t">Add to Home Screen</div><div class="s">Opens like an app, and keeps your plans safer</div></div><span class="chev">›</span></button>`}
         <button class="row tap" data-act="backup"><span class="ico">${DPIcon('save')}</span><div class="main"><div class="t">Save a backup</div><div class="s">Your plans live only on this phone</div></div><span class="chev">›</span></button>
       </div>
       <p class="note center">LayerGryph Daily Planner · build ${APP_BUILD}<br>A planning tool, not a medical device.</p>`;
@@ -842,6 +864,7 @@
     if (act === 'settings') return settingsSheet();
     if (act === 'keepui' || act === 'tryui') { const s = clone(); s.settings.setup.checked = true; await commit(s, null); return act === 'tryui' ? settingsSheet() : toast('Kept. Change it any time in Settings'); }
     if (act === 'calday') return calendarFile();
+    if (act === 'install') return installSheet();
     if (act === 'backup') return S.download(S.backupBlob(state), `daily-planner-backup-${today()}.json`);
   });
   // ---------- getting around: one familiar bottom bar for every Today picture (build 5; research 2026-12-04) ----------
@@ -867,6 +890,7 @@
     else if (sh === 'plan') { const x = state.tasks.find(y => !y.day && y.status === 'open'); if (x) planSheet(x.id); }
     else if (sh === 'focus') { const r = dayNow(today()), p = r.parts.find(x => x.kind === 'task'); if (p) focusSheet(p.id); }
     else if (sh === 'setup') onboarding(qp.get('again') === '1');
+    else if (sh === 'install') installSheet(qp.get('os'));
     else if (!state.settings.onboarded) onboarding(false);
     LG.registerSW();
   })();
